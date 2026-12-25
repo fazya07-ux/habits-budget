@@ -39,7 +39,13 @@ jobs:
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap add android
           npx cap sync android
-
+      - name: Generate Android app icon
+        run: |
+          if [ -f "assets/icon.png" ]; then
+            if [ ! -f "assets/icon-only.png" ]; then cp assets/icon.png assets/icon-only.png; fi
+            npm install --save-dev @capacitor/assets
+            npx @capacitor/assets generate --android --iconBackgroundColor '#141b1f' --iconBackgroundColorDark '#141b1f'
+          fi
       - name: Build debug APK
         working-directory: android
         run: |
