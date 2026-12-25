@@ -64,6 +64,11 @@ button{cursor:pointer}
 .btn.danger{color:var(--danger)}
 .btn.sm{padding:4px 9px;font-size:12.5px}
 .icon{width:34px;padding:7px 0;text-align:center}
+.savebtn{width:30px;height:30px;border:0;background:transparent;color:var(--muted);border-radius:50%;display:grid;place-items:center;opacity:.6;padding:0}
+.savebtn:hover{opacity:1;color:var(--text);background:var(--line-soft)}
+.savebtn .svgi{width:16px;height:16px}
+.savebtn.busy .svgi{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .tabs{display:flex;background:var(--line-soft);border-radius:10px;padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{border:0;background:transparent;padding:6px 16px;border-radius:8px;font-weight:600;color:var(--muted);white-space:nowrap}
@@ -74,9 +79,8 @@ button{cursor:pointer}
 .subbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
 .subbar .tabs{flex-wrap:nowrap}
 .monthsel{display:flex;gap:6px;align-items:center;margin-left:auto;flex-wrap:wrap}
-.monthsel input{width:84px}
+.monthsel select{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 10px}
 .input{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 10px;min-width:0}
-.monthsel select,.monthsel input{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 10px}
 
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
 .panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:10px}
@@ -113,14 +117,8 @@ button{cursor:pointer}
 .chart .bar{fill:var(--accent)}
 .chart .bar.zero{fill:var(--line)}
 .chart .b-in{fill:var(--pos)}.chart .b-out{fill:var(--neg)}
-.chart.bal{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}
-.chart .ln{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.chart .ln-in{stroke:var(--pos)}.chart .ln-out{stroke:var(--neg)}.chart .ln-net{stroke:var(--blue);stroke-width:3.2}
-.chart .ghost{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
-.chart .cursor line{stroke:var(--muted);opacity:.55}
-.chart .cursor circle{fill:var(--panel);stroke-width:3}
-.chart .d-in{stroke:var(--pos)}.chart .d-out{stroke:var(--neg)}.chart .d-net{stroke:var(--blue)}
 .chart .hl{fill:var(--line-soft)}
+.chart .scrub{cursor:crosshair;touch-action:pan-y}
 .empty{color:var(--muted);padding:8px 0}
 .note{color:var(--muted);font-size:12.5px;margin:0}
 .muted{color:var(--muted)}
@@ -167,6 +165,12 @@ tr.foot td.c-name{font-weight:600}
 .sheet textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 10px;width:100%;min-height:150px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:9px;font-weight:500;z-index:60;box-shadow:var(--shadow);display:flex;gap:12px;align-items:center}
 .toast-undo{border:0;background:none;color:var(--accent-soft);font-weight:700;text-decoration:underline;padding:0}
+
+.celebrate{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.confetti{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;opacity:.95;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(600deg);opacity:0}}
+.cheer{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 18px;font:700 16px var(--font-head);box-shadow:var(--shadow);animation:cheer 2.2s ease forwards;white-space:nowrap}
+@keyframes cheer{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}22%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .field{display:grid;gap:4px}
@@ -187,9 +191,8 @@ tr.foot td.c-name{font-weight:600}
 
 .pagehead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 6px;flex-wrap:wrap}
 .pagehead-r{display:flex;gap:8px}
-.yearpill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px 8px;font-weight:600;display:flex;gap:8px;align-items:center}
-.yearpill select{border:0;background:transparent;font-weight:600;padding:4px 6px}
-.yearpill input{width:110px}
+.yearpill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px 8px;display:flex;align-items:center}
+.yearpill select{border:0;background:transparent;font-weight:600;padding:4px 6px;outline:none}
 .pagetitle{font:700 34px/1.1 var(--font-head);letter-spacing:-.02em;margin:6px 0 14px}
 .sechead{display:flex;align-items:center;gap:10px;margin:2px 0 10px;flex-wrap:wrap}
 .sechead h3{font-size:17px;margin-right:auto}
@@ -204,17 +207,9 @@ tr.foot td.c-name{font-weight:600}
 .c12{grid-column:span 12}.c6{grid-column:span 6}
 @media (max-width:900px){.c6{grid-column:span 12}}
 .balcard{padding:18px 18px 14px}
-.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
 .chead .lab{display:block;color:var(--muted);font-weight:500;font-size:13px}
-.amt{font:700 32px/1.15 var(--font-head);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.amt.neg{color:var(--neg)}
-.chead .sub{display:block;color:var(--muted);font-size:12.5px;min-height:19px}
-.chead .cr{display:flex;align-items:center;gap:8px}
-.pctb{display:inline-flex;gap:5px;align-items:center;background:var(--line-soft);border-radius:99px;padding:5px 11px;font-weight:600;font-size:12.5px;white-space:nowrap}
-.modes{display:flex;background:var(--line-soft);border-radius:10px;padding:3px;gap:2px}
-.modes button{width:34px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:grid;place-items:center}
-.modes button .svgi{width:18px;height:18px}
-.modes button[aria-pressed="true"]{background:var(--panel);color:var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.chead .sub{display:block;color:var(--text);font-size:13px;font-weight:600;min-height:19px}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:6px 0 0;flex-wrap:wrap}
 .legend .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-top:1px solid var(--line-soft);margin-top:12px;padding-top:12px}
@@ -331,7 +326,7 @@ details.panel[open] summary{margin-bottom:12px}
   .modal{place-items:end center;padding:0}
   .sheet{width:100%;max-height:92vh;border-radius:22px 22px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
 }
-@media (max-width:520px){.cstats b{font-size:15px}.amt{font-size:28px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.cstats b{font-size:15px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
 <div class="wrap">
@@ -342,6 +337,7 @@ details.panel[open] summary{margin-bottom:12px}
       <button role="tab" data-route="habits" data-app="habits"><span class="dot" style="background:var(--green)"></span>Habits</button>
       <button role="tab" data-route="budget" data-app="budget"><span class="dot" style="background:var(--blue)"></span>Budget</button>
     </div>
+    <button class="savebtn" id="saveBtn" aria-label="Save now" title="Save now"></button>
     <button class="btn" id="settingsBtn" data-act="settings">Settings</button>
   </div>
   <div id="sub"></div>
@@ -370,7 +366,7 @@ var SUPABASE_KEY='sb_publishable_ZOauOMPERI0_CXQPO6gMSA_Y5s4z09y';
 var YEAR=new Date().getFullYear();
 var ROUTES=['home','habits','habit-tracker','budget','budget-transactions','budget-savings','budget-investments'];
 
-/* ---------- seed (amounts start empty; habits and categories kept) ---------- */
+/* ---------- seed ---------- */
 var uidn=0;
 function uid(){uidn++;return 'h'+Date.now().toString(36)+uidn.toString(36)+Math.random().toString(36).slice(2,5)}
 function key(y,m){return y+'-'+(m<10?'0':'')+m}
@@ -435,6 +431,15 @@ function pushNow(){
     return true;
   });
   return pushChain;
+}
+function saveNow(){
+  var btn=document.getElementById('saveBtn');
+  if(!sessionUser||readOnly){toast('Sign in to save');return}
+  if(btn)btn.classList.add('busy');
+  pushNow().then(function(ok){
+    if(btn)btn.classList.remove('busy');
+    if(ok)toast('Saved');
+  });
 }
 async function loadCloud(){
   var r=await sb.rpc('load_all');
@@ -516,13 +521,13 @@ function parseExpr(s){
 function isPlain(s){return /^\s*=?\s*-?[\d,]*\.?\d*\s*$/.test(String(s==null?'':s))}
 function isoAdd(iso,n){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function dowOf(iso){var p=iso.split('-');return new Date(+p[0],+p[1]-1,+p[2]).getDay()}
-function mondayOf(iso){return isoAdd(iso,-((dowOf(iso)+6)%7))}
+function sundayOf(iso){return isoAdd(iso,-dowOf(iso))}
 function addMonths(iso,n){var p=iso.split('-'),d=new Date(+p[0],+p[1]-1+n,+p[2]);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function dayLabel(iso){var p=iso.split('-');return DOW3[dowOf(iso)]+' '+(+p[2])+' '+MONTHS[+p[1]-1].slice(0,3)}
 function greet(){var h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
 function ord(n){return ['1st','2nd','3rd','4th'][n]||(n+1)+'th'}
 
-/* ---------- year filter ---------- */
+/* ---------- year filter (dropdown only lists years with data) ---------- */
 function yearList(){
   var s={};s[YEAR]=1;
   B.txns.forEach(function(t){s[t.date.slice(0,4)]=1});
@@ -532,7 +537,7 @@ function yearList(){
 function yearPill(){
   return '<div class="yearpill"><select id="bYearSel" aria-label="Year">'+
     yearList().map(function(y){return '<option'+(y===YEAR?' selected':'')+'>'+y+'</option>'}).join('')+
-    '</select><input id="bYearIn" class="input" type="number" min="2000" max="2100" placeholder="Add year" aria-label="Add a year"></div>';
+    '</select></div>';
 }
 function inYear(t){return String(t.date).slice(0,4)===String(YEAR)}
 
@@ -552,6 +557,10 @@ function toggle(k,hid,d){
   var a=c[hid]||(c[hid]=[]), i=a.indexOf(d);
   if(i>-1)a.splice(i,1);else a.push(d);
   save();
+}
+function allDone(iso){
+  var p=iso.split('-'),k=key(+p[0],+p[1]),d=+p[2],hs=state.habits[k]||[];
+  return hs.length>0&&hs.every(function(h){return isOn(k,h.id,d)});
 }
 function compute(y,m){
   var k=key(y,m), n=dim(y,m), hs=state.habits[k], out={key:k,dim:n,has:!!hs,habits:[],days:[],total:0,possible:0,pct:0};
@@ -678,7 +687,6 @@ function habitSub(){
     '<button role="tab" data-route="habit-tracker" aria-selected="'+(r==='habit-tracker')+'">Tracker</button></div>'+
     '<div class="monthsel"><button class="btn icon" id="prevM" aria-label="Previous month">‹</button>'+
     '<select id="monthSel" class="input" aria-label="Month">'+opts+'</select>'+
-    '<input id="yearIn" class="input" type="number" min="2000" max="2100" value="'+state.year+'" aria-label="Year">'+
     '<button class="btn icon" id="nextM" aria-label="Next month">›</button><button class="btn" id="todayBtn">Today</button></div></div>';
 }
 function setMonth(y,m){
@@ -730,8 +738,7 @@ var ICONS={
   plus:'<path d="M12 5v14M5 12h14"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
-  trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
-  bars:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  save:'<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 3v5h7V3"/><path d="M7 14h10"/>',
   chev:'<path d="M9 6l6 6-6 6"/>',
   left:'<path d="M15 6l-6 6 6 6"/>',
   right:'<path d="M9 6l6 6-6 6"/>',
@@ -740,83 +747,46 @@ var ICONS={
 function ico(n){return '<svg class="svgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>'}
 function chartWidth(compact){var w=main.clientWidth||340;if(compact&&w>1000)w=(w-24)*0.45;return Math.max(300,Math.min(1200,Math.round(w-40)))}
 
-/* ---------- budget overview ---------- */
-var chartMode='line',chartSel=-1,chartG=null,chartD=null,catTab='out',catSort='amt';
+/* ---------- income and expenses chart ---------- */
+var chartSel=-1,chartG=null,chartD=null,catTab='out',catSort='amt';
 function niceStep(range,ticks){var raw=(range||1)/ticks,mag=Math.pow(10,Math.floor(Math.log10(raw)));var f=[1,2,2.5,5,10].filter(function(x){return x*mag>=raw})[0];return f*mag}
-function buildChartData(S){
-  var ci=[],co=[],a=0,b=0,i;
-  for(i=0;i<12;i++){a+=S.inM[MONTHS[i]];b+=S.outM[MONTHS[i]];ci.push(a);co.push(b)}
-  return {ci:ci,co:co,net:ci.map(function(v,k){return v-co[k]}),
-    mi:MONTHS.map(function(m){return S.inM[m]}),mo:MONTHS.map(function(m){return S.outM[m]}),last:S.last};
-}
-function balCard(S,compact){
-  var D=buildChartData(S),mode=compact?'line':chartMode,last=D.last,i,k,s='';
-  var W=chartWidth(compact),H=compact?170:260,l=compact?10:48,r=10,t=14,b=24,pw=W-l-r,ph=H-t-b,gw=pw/12,lo=0,hi=0;
-  if(mode==='line'){for(i=0;i<(last||1);i++){hi=Math.max(hi,D.ci[i],D.co[i]);lo=Math.min(lo,D.net[i])}}
-  else{for(i=0;i<12;i++)hi=Math.max(hi,D.mi[i],D.mo[i])}
-  var step=niceStep(hi-lo,compact?3:4);lo=Math.floor(lo/step+1e-9)*step;hi=Math.ceil(hi/step-1e-9)*step;if(hi<=lo)hi=lo+step;
-  var y=function(v){return t+ph*(1-(v-lo)/(hi-lo))},cx=function(q){return l+gw*q+gw/2};
-  var n=Math.round((hi-lo)/step);
+function defaultMonth(D){for(var i=11;i>=0;i--){if(D.mi[i]||D.mo[i])return i}return new Date().getMonth()}
+function flowCard(S,compact){
+  var D={mi:MONTHS.map(function(m){return S.inM[m]}),mo:MONTHS.map(function(m){return S.outM[m]})};
+  var W=chartWidth(compact),H=compact?170:240,l=compact?10:48,r=10,t=14,b=24,pw=W-l-r,ph=H-t-b,gw=pw/12,hi=0,k,s='';
+  for(k=0;k<12;k++)hi=Math.max(hi,D.mi[k],D.mo[k]);
+  var step=niceStep(hi||1,compact?3:4);hi=Math.max(step,Math.ceil(hi/step)*step);
+  var y=function(v){return t+ph*(1-v/hi)},cx=function(q){return l+gw*q+gw/2};
+  var n=Math.round(hi/step);
   for(k=0;k<=n;k++){
-    var v=lo+k*step,yy=y(v).toFixed(1);
-    s+='<line class="'+(Math.abs(v)<1e-9?'base':'grid')+'" x1="'+l+'" x2="'+(W-r)+'" y1="'+yy+'" y2="'+yy+'"/>';
+    var v=k*step,yy=y(v).toFixed(1);
+    s+='<line class="'+(v===0?'base':'grid')+'" x1="'+l+'" x2="'+(W-r)+'" y1="'+yy+'" y2="'+yy+'"/>';
     if(!compact)s+='<text x="'+(l-6)+'" y="'+(+yy+3)+'" text-anchor="end">'+short(v)+'</text>';
   }
-  var narrow=gw<27;
-  if(mode==='bars')s+='<rect id="hl" class="hl" y="'+t+'" height="'+ph+'" width="'+gw.toFixed(1)+'" rx="6"/>';
-  if(mode==='line'){
-    var pts=function(arr){var p=[];for(var q=0;q<last;q++)p.push(cx(q).toFixed(1)+','+y(arr[q]).toFixed(1));return p.join(' ')};
-    var gh=function(arr){var yv=y(arr[last-1]).toFixed(1);return cx(last-1).toFixed(1)+','+yv+' '+cx(11).toFixed(1)+','+yv};
-    if(last){
-      if(last<12)s+='<polyline class="ghost" points="'+gh(D.net)+'"/>';
-      s+='<polyline class="ln ln-out" points="'+pts(D.co)+'"/><polyline class="ln ln-in" points="'+pts(D.ci)+'"/><polyline class="ln ln-net" points="'+pts(D.net)+'"/>';
-    }
-    s+='<g class="cursor"><line id="curLine" y1="'+t+'" y2="'+(t+ph)+'"/><circle id="dotOut" class="d-out" r="4.5"/><circle id="dotIn" class="d-in" r="4.5"/><circle id="dotNet" class="d-net" r="5"/></g>';
-  }else{
-    var bw=Math.max(4,Math.min(15,gw*.32));
-    for(k=0;k<12;k++){
-      var a=D.mi[k],c=D.mo[k],ha=ph*(a-lo)/(hi-lo),hc=ph*(c-lo)/(hi-lo);
-      if(a)s+='<rect class="b-in" x="'+(cx(k)-bw-1).toFixed(1)+'" y="'+(t+ph-ha).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+ha.toFixed(1)+'" rx="2.5"/>';
-      if(c)s+='<rect class="b-out" x="'+(cx(k)+1).toFixed(1)+'" y="'+(t+ph-hc).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hc.toFixed(1)+'" rx="2.5"/>';
-    }
+  s+='<rect id="hl" class="hl" x="'+l+'" y="'+t+'" height="'+ph+'" width="'+gw.toFixed(1)+'" rx="6"/>';
+  var bw=Math.max(4,Math.min(15,gw*.32));
+  for(k=0;k<12;k++){
+    var a=D.mi[k],c=D.mo[k],ha=ph*a/hi,hc=ph*c/hi;
+    if(a)s+='<rect class="b-in" x="'+(cx(k)-bw-1).toFixed(1)+'" y="'+(t+ph-ha).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+ha.toFixed(1)+'" rx="2.5"/>';
+    if(c)s+='<rect class="b-out" x="'+(cx(k)+1).toFixed(1)+'" y="'+(t+ph-hc).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hc.toFixed(1)+'" rx="2.5"/>';
+    s+='<text x="'+cx(k).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle">'+(gw<27?MONTHS[k].charAt(0):MONTHS[k].slice(0,3))+'</text>';
   }
-  for(k=0;k<12;k++)s+='<text x="'+cx(k).toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle">'+(narrow?MONTHS[k].charAt(0):MONTHS[k].slice(0,3))+'</text>';
   s+='<rect class="scrub" x="'+l+'" y="0" width="'+pw+'" height="'+H+'" fill="transparent"/>';
-  chartD=D;chartG={W:W,l:l,gw:gw,y:y,cx:cx,mode:mode,t:t,ph:ph,last:last};
-  var lg=mode==='line'
-    ?'<span><i class="sw" style="background:var(--blue)"></i>Net balance</span><span><i class="sw" style="background:var(--pos)"></i>Income</span><span><i class="sw" style="background:var(--neg)"></i>Expenses</span>'
-    :'<span><i class="sw" style="background:var(--pos)"></i>Income</span><span><i class="sw" style="background:var(--neg)"></i>Expenses</span>';
-  return '<div class="chead"><div><small class="lab">'+(mode==='line'?'Net balance · '+YEAR:'Net for the month · '+YEAR)+'</small><div class="amt" id="cAmt"></div><small class="sub" id="cSub"></small></div>'+
-    '<div class="cr"><span class="pctb" id="cPct"></span>'+(compact?'':'<div class="modes" role="group" aria-label="Chart type">'+
-      '<button data-act="mode" data-mode="line" aria-pressed="'+(chartMode==='line')+'" aria-label="Running balance">'+ico('trend')+'</button>'+
-      '<button data-act="mode" data-mode="bars" aria-pressed="'+(chartMode==='bars')+'" aria-label="Monthly bars">'+ico('bars')+'</button></div>')+'</div></div>'+
-    '<svg class="chart bal" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Chart of income, expenses and net balance by month. Drag across it to see each month.">'+s+'</svg>'+
-    '<div class="legend">'+lg+'</div>';
+  chartD=D;chartG={W:W,l:l,gw:gw};
+  return '<div class="chead"><div><small class="lab">Income and expenses · '+YEAR+'</small><div class="sub" id="cSub"></div></div></div>'+
+    '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Income and expenses by month. Drag across the chart to see each month.">'+s+'</svg>'+
+    '<div class="legend"><span><i class="sw" style="background:var(--pos)"></i>Income</span><span><i class="sw" style="background:var(--neg)"></i>Expenses</span></div>';
 }
 function updateScrub(i){
   var G=chartG,D=chartD;if(!G||!D)return;
-  if(i<0||i>11)i=D.last?D.last-1:0;
+  if(i<0||i>11)i=defaultMonth(D);
   chartSel=i;
-  var amt,sub,pct,j=Math.min(i,Math.max(D.last-1,0)),$=function(id){return document.getElementById(id)};
-  if(G.mode==='line'){
-    amt=D.last?D.net[j]:0;
-    var inc=D.last?D.ci[j]:0;pct=inc?amt/inc:0;
-    sub=!D.last?'No transactions yet':(i<D.last?'Through '+MONTHS[i]+' · '+money(D.ci[j])+' in · '+money(D.co[j])+' out':MONTHS[i]+' · nothing recorded yet');
-    var x=G.cx(i);
-    if($('curLine')){$('curLine').setAttribute('x1',x);$('curLine').setAttribute('x2',x)}
-    if(D.last){
-      [['dotIn',D.ci],['dotOut',D.co],['dotNet',D.net]].forEach(function(p){var e=$(p[0]);if(e){e.setAttribute('cx',x);e.setAttribute('cy',G.y(p[1][j]))}});
-    }
-  }else{
-    amt=D.mi[i]-D.mo[i];pct=D.mi[i]?amt/D.mi[i]:0;
-    sub=MONTHS[i]+' · '+money(D.mi[i])+' in · '+money(D.mo[i])+' out';
-    if($('hl'))$('hl').setAttribute('x',G.l+G.gw*i);
-  }
-  if($('cAmt')){$('cAmt').textContent=money(amt);$('cAmt').className='amt'+(amt<0?' neg':'')}
-  if($('cSub'))$('cSub').textContent=sub;
-  if($('cPct'))$('cPct').textContent=(G.mode==='line'||D.mi[i]?pc(pct)+' saved':'–');
+  var sub=document.getElementById('cSub');
+  if(sub)sub.textContent=MONTHS[i]+' · '+money(D.mi[i])+' in · '+money(D.mo[i])+' out';
+  var hl=document.getElementById('hl');
+  if(hl)hl.setAttribute('x',(G.l+G.gw*i).toFixed(1));
 }
-function syncChart(){if(document.getElementById('cAmt'))updateScrub(chartSel)}
+function syncChart(){if(document.getElementById('cSub'))updateScrub(chartSel)}
 function txRow(t){
   var inc=t.type==='in';
   return '<button class="lrow" data-act="editTxn" data-id="'+t.id+'">'+icoBox(t.cat,catColor(t.cat))+
@@ -825,9 +795,9 @@ function txRow(t){
 }
 function recentTx(n){return B.txns.filter(inYear).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0}).slice(0,n)}
 function budgetOverview(){
-  var S=bstats(),h,k;
+  var S=bstats(),h;
   h='<div class="pagehead">'+yearPill()+'<div class="pagehead-r"><button class="roundbtn" data-act="toTx" aria-label="Search transactions">'+ico('search')+'</button></div></div><div class="pagetitle">Overview</div><div class="g">';
-  h+='<section class="panel c12 balcard">'+balCard(S,false)+'<div class="cstats"><div><small>Income</small><b class="pos">'+money(S.ti)+'</b></div><div><small>Expenses</small><b class="neg">'+money(S.to)+'</b></div><div><small>Saved per month</small><b>'+money(S.avgIn-S.avgOut)+'</b></div></div></section>';
+  h+='<section class="panel c12 balcard">'+flowCard(S,false)+'<div class="cstats"><div><small>Income</small><b class="pos">'+money(S.ti)+'</b></div><div><small>Expenses</small><b class="neg">'+money(S.to)+'</b></div><div><small>Saved per month</small><b>'+money(S.avgIn-S.avgOut)+'</b></div></div></section>';
   var cnt={};B.txns.filter(inYear).forEach(function(t){if(t.type==='out')cnt[t.cat]=(cnt[t.cat]||0)+1});
   var cats=B.cats.out.slice().sort(function(a,b){return (cnt[b]||0)-(cnt[a]||0)}).slice(0,8);
   h+='<div class="c12"><div class="sechead"><h3>Quick add</h3><span class="muted" style="font-size:12.5px">Tap a category to log an expense</span></div><div class="chips">'+
@@ -837,7 +807,7 @@ function budgetOverview(){
   B.txns.filter(inYear).forEach(function(t){if(t.type===catTab)cc[t.cat]=(cc[t.cat]||0)+1});
   var names=Object.keys(map).filter(function(c){return map[c]>0});
   names.sort(catSort==='amt'?function(a,b){return map[b]-map[a]}:function(a,b){return a.localeCompare(b)});
-  h+='<section class="panel c6"><div class="sechead"><div class="tabs sm"><button data-act="catTab" data-v="out" aria-selected="'+(catTab==='out')+'">Expenses</button><button data-act="catTab" data-v="in" aria-selected="'+(catTab==='in')+'">Income</button></div>'+
+  h+='<section class="panel c12"><div class="sechead"><div class="tabs sm"><button data-act="catTab" data-v="out" aria-selected="'+(catTab==='out')+'">Expenses</button><button data-act="catTab" data-v="in" aria-selected="'+(catTab==='in')+'">Income</button></div>'+
     '<button class="link" data-act="catSort" style="margin-left:auto">Sort: '+(catSort==='amt'?'Amount':'A–Z')+'</button></div>';
   if(!names.length)h+='<p class="empty">Nothing recorded in '+YEAR+'.</p>';
   names.forEach(function(c){
@@ -845,9 +815,7 @@ function budgetOverview(){
       '<span class="lmain"><b>'+esc(c)+'</b><small>'+cc[c]+' transaction'+(cc[c]===1?'':'s')+' · '+pc(tot?map[c]/tot:0)+'</small></span>'+
       '<span class="amtpill '+catTab+'">'+money(map[c])+'</span><span class="chev">'+ico('chev')+'</span></button>';
   });
-  var rec=recentTx(6);
-  h+='</section><section class="panel c6"><div class="sechead"><h3>Recent</h3><button class="link" data-act="toTx" data-all="1">See all</button></div>'+
-    (rec.length?rec.map(txRow).join(''):'<p class="empty">No transactions in '+YEAR+'. Tap + to add one.</p>')+'</section>';
+  h+='</section>';
   h+='<details class="panel c12"><summary>Month by month</summary><div class="tblwrap"><table class="tbl"><thead><tr><th>Month</th><th class="r">Income</th><th class="r">Expenses</th><th class="r">Net</th></tr></thead><tbody>';
   MONTHS.forEach(function(m){
     var a=S.inM[m],c=S.outM[m],z=!a&&!c;
@@ -1019,7 +987,7 @@ function refreshGoals(){
     '<div class="mini"><div class="lab"><span>Actual</span><b>'+money(T.a)+'</b></div><div class="track"><i style="width:'+Math.min(100,T.p?T.a/T.p*100:0).toFixed(1)+'%"></i></div></div></div>';
 }
 
-/* ---------- investments ---------- */
+/* ---------- investments (unchanged) ---------- */
 function investView(){
   var I=B.inv,h='<div class="pagehead">'+yearPill()+'</div><div class="pagetitle">Investments</div><div class="g"><section class="panel c12"><h2>'+esc(I.title||'Investment tracking')+'</h2><div class="sumrow" id="invSum"></div></section>'+
     '<section class="panel c12"><div class="fgrid" style="margin-bottom:6px"><div class="field"><label for="invTitle">Investment</label><input id="invTitle" class="input" value="'+esc(I.title)+'"></div>'+
@@ -1051,7 +1019,7 @@ function refreshInv(){
 }
 
 /* ---------- home ---------- */
-var homeDate=isoToday(),homeWeek=mondayOf(homeDate),popId=null;
+var homeDate=isoToday(),homeWeek=sundayOf(homeDate),popId=null;
 function habitTile(hb,idx,k,d,dimN){
   var done=isOn(k,hb.id,d),cnt=0,dd,s=0;
   for(dd=1;dd<=dimN;dd++)if(isOn(k,hb.id,dd))cnt++;
@@ -1060,7 +1028,6 @@ function habitTile(hb,idx,k,d,dimN){
     '<span class="tcheck">'+ico('check')+'</span><span class="tname">'+esc(hb.name)+'</span>'+
     '<span class="tsub">'+cnt+' of '+dimN+' days'+(s>=2?' · '+s+'-day streak':'')+'</span></button>';
 }
-function balRecent(){return recentTx(4).map(txRow).join('')}
 function homeView(){
   var td=isoToday(),p=homeDate.split('-'),y=+p[0],m=+p[1],d=+p[2],k=key(y,m),hs=state.habits[k],dimN=dim(y,m),i,S=bstats(),G=goalTotals(),I=invTotals();
   var h='<div class="hhead"><div><div class="hi">'+greet()+(store.name?',':'')+'</div><div class="hname">'+(store.name?esc(store.name):'Welcome back')+'</div></div>'+
@@ -1083,12 +1050,28 @@ function homeView(){
     h+='</div>';
   }
   popId=null;
-  h+='</section><section><div class="sechead"><h3>Money · '+YEAR+'</h3><button class="link" data-route="budget">Open budget</button></div><div class="panel balcard">'+balCard(S,true)+'</div>';
+  h+='</section><section><div class="sechead"><h3>Money · '+YEAR+'</h3><button class="link" data-route="budget">Open budget</button></div><div class="panel balcard">'+flowCard(S,true)+'</div>';
+  var rec=recentTx(4);
   h+='<div class="panel" style="margin-top:12px;padding:12px 10px"><div class="sechead" style="padding:0 6px"><h3>Recent</h3><button class="link" data-route="budget-transactions">See all</button></div>'+
-    (recentTx(4).length?balRecent():'<p class="empty">No transactions in '+YEAR+'.</p>')+'</div>';
+    (rec.length?rec.map(txRow).join(''):'<p class="empty">No transactions in '+YEAR+'.</p>')+'</div>';
   h+='<div class="panel" style="margin-top:12px;display:grid;gap:12px"><div class="mini"><div class="lab"><span>Savings plan</span><b>'+money(G.a)+' of '+money(G.p)+'</b></div><div class="track"><i style="width:'+Math.min(100,G.p?G.a/G.p*100:0).toFixed(1)+'%"></i></div></div>'+
     '<div class="mini"><div class="lab"><span>Investment payouts</span><b>'+money(I.got)+' of '+money(I.planned)+'</b></div><div class="track"><i style="width:'+Math.min(100,I.planned?I.got/I.planned*100:0).toFixed(1)+'%"></i></div></div></div>';
   return h+'</section></div>';
+}
+
+/* ---------- celebration ---------- */
+function celebrate(){
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cols=['--t-y','--t-g','--t-b','--t-p','--t-o','--t-v'],html='',i;
+  for(i=0;i<36;i++){
+    var left=Math.random()*100,dl=Math.random()*0.4,dur=1.4+Math.random()*0.9;
+    html+='<i class="confetti" style="left:'+left.toFixed(1)+'vw;background:var('+cols[i%6]+');animation-duration:'+dur.toFixed(2)+'s;animation-delay:'+dl.toFixed(2)+'s"></i>';
+  }
+  var wrap=document.createElement('div');
+  wrap.className='celebrate';
+  wrap.innerHTML=html+'<div class="cheer">All habits done today</div>';
+  document.body.appendChild(wrap);
+  setTimeout(function(){wrap.remove()},2600);
 }
 
 /* ---------- routing and render ---------- */
@@ -1234,9 +1217,7 @@ function setTheme(m){
 }
 function clearAmounts(){
   B.txns=[];
-  B.goals.forEach(function(g){g.planned='';g.acquired='';g.note=''});
-  B.inv.planned='';
-  B.inv.pays=B.inv.pays.map(function(){return {amt:null,got:false}});
+  B.goals.forEach(function(g){g.planned='';g.acquired=''});
   B.saved=[];
   save();
 }
@@ -1250,7 +1231,7 @@ function openSettings(){
       '<button class="btn" id="sBackup">Backup / restore</button>'+
       '<button class="btn danger" id="sClear">Clear all amounts</button>'+
       '<button class="btn danger" id="sOut">Sign out</button>'+
-      '<p class="note">Clearing amounts keeps categories, goal names, habits and the investment title. On a computer: press N to add a transaction and / to search transactions.</p></div>';
+      '<p class="note">Clearing amounts removes transactions, goal planned and acquired amounts, and saved money. Categories, goal names, habits and investments are kept. On a computer: press N to add a transaction and / to search transactions.</p></div>';
   }
   openModal('');draw();
   var sheet=host.querySelector('.sheet');
@@ -1277,7 +1258,7 @@ function openQuick(){
     if(b.id==='qClose')return closeModal();
     var q=b.dataset.q;if(!q)return;
     host.innerHTML='';
-    if(q==='habits'){homeDate=isoToday();homeWeek=mondayOf(homeDate);go('home')}
+    if(q==='habits'){homeDate=isoToday();homeWeek=sundayOf(homeDate);go('home')}
     else openTxn(null,{type:q});
   });
 }
@@ -1286,6 +1267,7 @@ function openQuick(){
 document.addEventListener('click',function(e){
   var t=e.target;
   if(t.closest('[data-undo]')){var fn=toast.undo;toast.undo=null;document.getElementById('toastHost').innerHTML='';if(fn)fn();return}
+  if(t.closest('#saveBtn'))return saveNow();
   var ro=t.closest('[data-route]');
   if(ro){
     e.preventDefault();
@@ -1318,12 +1300,16 @@ document.addEventListener('click',function(e){
     else if(act==='settings')openSettings();
     else if(act==='homeDay'){homeDate=a.dataset.date;render()}
     else if(act==='weekNav'){homeWeek=isoAdd(homeWeek,7*(+a.dataset.d));render()}
-    else if(act==='weekToday'){homeDate=isoToday();homeWeek=mondayOf(homeDate);render()}
+    else if(act==='weekToday'){homeDate=isoToday();homeWeek=sundayOf(homeDate);render()}
     else if(act==='tile'){
-      p=homeDate.split('-');toggle(key(+p[0],+p[1]),a.dataset.h,+p[2]);popId=a.dataset.h;render();
+      p=homeDate.split('-');
+      var wasDone=allDone(homeDate);
+      toggle(key(+p[0],+p[1]),a.dataset.h,+p[2]);
+      popId=a.dataset.h;
+      if(!wasDone&&allDone(homeDate))celebrate();
+      render();
     }
     else if(act==='setupMonth'){p=homeDate.split('-');ensureMonth(+p[0],+p[1]);render()}
-    else if(act==='mode'){chartMode=a.dataset.mode;render()}
     else if(act==='chip')openTxn(null,{type:a.dataset.type,cat:a.dataset.cat||''});
     else if(act==='catRow'){tf={type:a.dataset.type,month:'all',cat:a.dataset.cat,q:''};go('budget-transactions')}
     else if(act==='catTab'){catTab=a.dataset.v;render()}
@@ -1344,9 +1330,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){
   var t=e.target,id=t.id;
   if(id==='bYearSel'){YEAR=+t.value;save();return render()}
-  if(id==='bYearIn'){var yy=parseInt(t.value,10);if(yy>=2000&&yy<=2100){YEAR=yy;save();render()}else{t.value=''}return}
   if(id==='monthSel')return setMonth(state.year,+t.value);
-  if(id==='yearIn'){var v=parseInt(t.value,10);return v?setMonth(v,state.month):render()}
   if(id==='fMonth'){tf.month=t.value;return document.getElementById('txList').innerHTML=txListHTML()}
   if(id==='fCat'){tf.cat=t.value;return document.getElementById('txList').innerHTML=txListHTML()}
   if(id==='rate'){var r=parseExpr(t.value);if(!isNaN(r)&&r>0)B.rate=r;t.value=B.rate;save();return refreshGoals()}
@@ -1403,6 +1387,7 @@ window.addEventListener('hashchange',function(){var v=location.hash.slice(1);if(
 /* ---------- boot ---------- */
 (function(){
   document.getElementById('fabDesk').innerHTML=ico('plus');
+  document.getElementById('saveBtn').innerHTML=ico('save');
   document.getElementById('bnav').innerHTML=
     '<button class="bb" data-route="home" data-app="home" style="--c:var(--text)">'+ico('home')+'<span>Home</span></button>'+
     '<button class="bb" data-route="habits" data-app="habits" style="--c:var(--green)">'+ico('habits')+'<span>Habits</span></button>'+
