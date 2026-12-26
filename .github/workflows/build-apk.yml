@@ -41,9 +41,13 @@ jobs:
           npx cap sync android
       - name: Generate Android app icon
         run: |
-          if [ -f "assets/icon.png" ]; then
-            if [ ! -f "assets/icon-only.png" ]; then cp assets/icon.png assets/icon-only.png; fi
-            npm install --save-dev @capacitor/assets
+          SRC=""
+          if [ -f "assets/icon.png" ]; then SRC="assets/icon.png";
+          elif [ -f "icon.png" ]; then SRC="icon.png"; fi
+          if [ -n "$SRC" ]; then
+            mkdir -p assets
+            npm install --save-dev @capacitor/assets sharp
+            node -e "require('sharp')(process.argv[1]).resize(1024,1024,{fit:'contain',background:'#141b1f'}).png().toFile('assets/icon-only.png')" "$SRC"
             npx @capacitor/assets generate --android --iconBackgroundColor '#141b1f' --iconBackgroundColorDark '#141b1f'
           fi
       - name: Build debug APK
