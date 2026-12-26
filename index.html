@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Habits &amp; Budgets</title>
 <meta name="claude:search" content="A personal habit tracker and budget app with a monthly tick grid, dashboard, income and expense transactions, savings goals and investment payouts. Data is saved to a Supabase account.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -64,9 +64,9 @@ button{cursor:pointer}
 .btn.danger{color:var(--danger)}
 .btn.sm{padding:4px 9px;font-size:12.5px}
 .icon{width:34px;padding:7px 0;text-align:center}
-.savebtn{width:30px;height:30px;border:0;background:transparent;color:var(--muted);border-radius:50%;display:grid;place-items:center;opacity:.6;padding:0}
+.savebtn{width:36px;height:36px;border:0;background:transparent;color:var(--muted);border-radius:50%;display:grid;place-items:center;opacity:.85;padding:0}
 .savebtn:hover{opacity:1;color:var(--text);background:var(--line-soft)}
-.savebtn .svgi{width:16px;height:16px}
+.savebtn .svgi{width:20px;height:20px}
 .savebtn.busy .svgi{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .tabs{display:flex;background:var(--line-soft);border-radius:10px;padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none;max-width:100%}
@@ -314,7 +314,7 @@ details.panel[open] summary{margin-bottom:12px}
 @media (max-width:760px){
   .apps,#settingsBtn,.fab{display:none}
   body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-  .top{padding-top:10px}
+  .top{padding-top:calc(14px + env(safe-area-inset-top,0px))}
   .bottombar{display:grid;grid-template-columns:1fr 1fr 64px 1fr 1fr;align-items:end;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);
     padding:6px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
   .bb{display:grid;justify-items:center;gap:2px;border:0;background:none;color:var(--muted);padding:6px 2px;font-size:11px;font-weight:600;border-radius:10px}
