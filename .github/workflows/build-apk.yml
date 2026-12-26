@@ -32,6 +32,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
+          if [ -f "icon.png" ]; then cp icon.png www/icon.png; fi
 
       - name: Install Capacitor & create Android project
         run: |
@@ -39,6 +40,7 @@ jobs:
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
           npx cap add android
           npx cap sync android
+
       - name: Generate Android app icon
         run: |
           SRC=""
@@ -47,9 +49,25 @@ jobs:
           if [ -n "$SRC" ]; then
             mkdir -p assets
             npm install --save-dev @capacitor/assets sharp
-            node -e "require('sharp')(process.argv[1]).resize(1024,1024,{fit:'contain',background:'#141b1f'}).png().toFile('assets/icon-only.png')" "$SRC"
-            npx @capacitor/assets generate --android --iconBackgroundColor '#141b1f' --iconBackgroundColorDark '#141b1f'
+            node << 'EOF' "$SRC"
+            const sharp = require('sharp');
+            const src = process.argv[2];
+            const bg = '#151f21';
+            Promise.all([
+              sharp(src).resize(780, 780, { fit: 'contain', background: bg })
+                .extend({ top: 122, bottom: 122, left: 122, right: 122, background: bg })
+                .png().toFile('assets/icon-only.png'),
+              sharp(src).resize(620, 620, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+                .extend({ top: 202, bottom: 202, left: 202, right: 202, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+                .png().toFile('assets/icon-foreground.png'),
+              sharp({ create: { width: 1024, height: 1024, channels: 4, background: bg } })
+                .png().toFile('assets/icon-background.png')
+            ]).catch((err) => { console.error(err); process.exit(1); });
+          EOF
+            rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml android/app/src/main/res/drawable-anydpi-v24/ic_launcher_foreground.xml
+            npx @capacitor/assets generate --android --iconBackgroundColor '#151f21' --iconBackgroundColorDark '#151f21'
           fi
+
       - name: Build debug APK
         working-directory: android
         run: |
