@@ -1,0 +1,13 @@
+{
+  "appId": "com.habitsbudget.app",
+  "appName": "Habits & Budget",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "url": "https://fazya07-ux.github.io/habits-budget/",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}
