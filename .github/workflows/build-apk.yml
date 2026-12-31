@@ -50,7 +50,7 @@ jobs:
           if [ -n "$SRC" ]; then
             mkdir -p assets
             npm install --save-dev @capacitor/assets sharp
-            node << 'EOF' "$SRC"
+            node - "$SRC" << 'EOF'
             const sharp = require('sharp');
             const src = process.argv[2];
             const bg = '#151f21';
@@ -74,7 +74,7 @@ jobs:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           VER=$(echo "$GITHUB_REF_NAME" | sed 's/^[vV]\.\?//')
-          case "$VER" in [0-9]*) ;; *) VER=1.3.0 ;; esac
+          case "$VER" in [0-9]*) ;; *) VER=1.4.0 ;; esac
           sed -i "s/versionCode 1\b/versionCode $((GITHUB_RUN_NUMBER+100))/; s/versionName \"1.0\"/versionName \"$VER\"/" android/app/build.gradle
           if [ -n "$KEYSTORE" ]; then
             mkdir -p ~/.android

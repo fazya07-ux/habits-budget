@@ -68,7 +68,7 @@ export const ManageHabitsModal: React.FC<ManageHabitsModalProps> = ({
       prev.map((h) => {
         if (h.id !== habitId) return h;
         const nextSubs = (h.subs || []).filter((_, i) => i !== subIdx);
-        return { ...h, subs: nextSubs.length > 0 ? nextSubs : undefined };
+        return { ...h, subs: nextSubs };
       })
     );
   };
@@ -214,6 +214,20 @@ export const ManageHabitsModal: React.FC<ManageHabitsModalProps> = ({
                     </button>
                   </div>
 
+                  {!subsOpen && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingSubsId(item.id);
+                        setNewSubText('');
+                      }}
+                      className="ml-9 mt-1 inline-flex min-h-[32px] items-center gap-1 text-xs font-semibold text-[var(--habits)]"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>{subCount > 0 ? 'Add or remove sub-habits' : 'Add sub-habit'}</span>
+                    </button>
+                  )}
+
                   {subsOpen && (
                     <div className="mt-2 border-t border-[var(--line-soft)] pt-2 pl-2 space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -252,6 +266,7 @@ export const ManageHabitsModal: React.FC<ManageHabitsModalProps> = ({
 
                       <div className="flex gap-2">
                         <input
+                          autoFocus
                           value={newSubText}
                           onChange={(e) => setNewSubText(e.target.value)}
                           onKeyDown={(e) => {
@@ -260,7 +275,7 @@ export const ManageHabitsModal: React.FC<ManageHabitsModalProps> = ({
                               addSub(item.id);
                             }
                           }}
-                          placeholder="e.g. Fajr, Warmup, Page 1..."
+                          placeholder="Type any sub-habit name"
                           className="min-h-[36px] flex-1 rounded-lg border border-[var(--line)] bg-[var(--panel)] px-2.5 text-xs text-[var(--text)]"
                         />
                         <button
@@ -290,7 +305,16 @@ export const ManageHabitsModal: React.FC<ManageHabitsModalProps> = ({
           <button
             type="button"
             onClick={() => {
-              onSave(list.filter((h) => h.name.trim()));
+              const typed = newSubText.trim();
+              onSave(
+                list
+                  .map((h) =>
+                    typed && h.id === editingSubsId && !(h.subs || []).some((x) => x.toLowerCase() === typed.toLowerCase())
+                      ? { ...h, subs: [...(h.subs || []), typed] }
+                      : h
+                  )
+                  .filter((h) => h.name.trim())
+              );
               onClose();
             }}
             className="min-h-[44px] flex-1 rounded-xl bg-[var(--habits)] text-sm font-semibold text-[var(--habits-ink)]"

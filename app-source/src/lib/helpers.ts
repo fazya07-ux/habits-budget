@@ -9,7 +9,7 @@ import type {
   RouteId,
 } from '../types';
 
-export const APP_VERSION = '1.3.0';
+export const APP_VERSION = '1.4.0';
 export const GITHUB_REPO = 'fazya07-ux/habits-budget';
 
 export const ROUTES: RouteId[] = [
@@ -37,7 +37,7 @@ export function subCheckKey(habitId: string, subName: string): string {
 }
 
 export function getHabitSubs(item: HabitItem): string[] {
-  if (Array.isArray(item.subs) && item.subs.length > 0) return item.subs;
+  if (Array.isArray(item.subs)) return item.subs;
   // Auto-default Namaj/Namaz habits to the 5 daily prayers seamlessly without breaking old data
   if (isNamazHabitName(item.name)) return NAMAZ_SUBS;
   return [];

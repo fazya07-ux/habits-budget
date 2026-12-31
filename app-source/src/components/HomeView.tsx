@@ -9,17 +9,16 @@ import {
   fmtDate,
   getHabitSubs,
   getSubProgress,
-  goalTotals,
   greet,
   isCheckOn,
   isSubCheckOn,
   money,
   monthKey,
   pc,
-  portfolioTotals,
 } from '../lib/helpers';
 import type { BudgetData, HabitsData, RouteId, Txn } from '../types';
 import { BalanceChart } from './BalanceChart';
+import { Celebration } from './Celebration';
 import { ProgressRing } from './ProgressRing';
 
 interface HomeViewProps {
@@ -56,8 +55,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   const M = computeMonth(habits, todayYear, todayMonth);
   const Bstats = computeBudgetStats(forYear(budget, new Date().getFullYear()));
-  const gt = goalTotals(budget);
-  const pTot = portfolioTotals(budget);
 
   const recentTxns = [...budget.txns]
     .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id))
@@ -67,6 +64,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   return (
     <div className="space-y-5">
+      <Celebration
+        done={
+          todayYear === now.getFullYear() &&
+          todayMonth === now.getMonth() + 1 &&
+          monthHabits.length > 0 &&
+          monthHabits.every((h) => {
+            const p = getSubProgress(habits, k, h, todayDay);
+            return p.done === p.total;
+          })
+        }
+        total={monthHabits.length}
+      />
       {/* Modern Greeting Header */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -102,32 +111,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <BalanceChart stats={Bstats} year={new Date().getFullYear()} compact />
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-[var(--line-soft)] pt-4">
-            <button
-              type="button"
-              onClick={() => onNavigate('budget-savings')}
-              className="rounded-xl bg-[var(--panel-muted)] p-3 text-left transition-colors hover:bg-[var(--line-soft)]"
-            >
-              <div className="text-xs text-[var(--muted)]">Savings acquired</div>
-              <div className="num font-display mt-0.5 text-lg font-bold text-[var(--text)]">
-                {money(gt.a)}
-              </div>
-              <div className="num text-xs text-[var(--muted)]">of {money(gt.p)}</div>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('budget-investments')}
-              className="rounded-xl bg-[var(--panel-muted)] p-3 text-left transition-colors hover:bg-[var(--line-soft)]"
-            >
-              <div className="text-xs text-[var(--muted)]">Investments</div>
-              <div className="num font-display mt-0.5 text-lg font-bold text-[var(--text)]">
-                {money(pTot.totalValue)}
-              </div>
-              <div className="num text-xs text-[var(--muted)]">
-                {pTot.count} {pTot.count === 1 ? 'asset' : 'assets'} tracked
-              </div>
-            </button>
-          </div>
         </section>
 
         {/* Today's Habits Card with Sub-Habits */}
