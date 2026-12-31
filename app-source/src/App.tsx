@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CheckSquare, Home, Loader2, Plus, Settings, Wallet } from 'lucide-react';
+import { CheckSquare, Home, Loader2, Plus, RotateCw, Save, Settings, Wallet } from 'lucide-react';
 import { BudgetView } from './components/BudgetView';
 import { BrandMark } from './components/BrandMark';
 import { HabitsView } from './components/HabitsView';
@@ -78,6 +78,7 @@ export default function App() {
     section: 'general' | 'categories' | 'mobile' | 'backup';
   }>({ open: false, section: 'general' });
   const [toast, setToast] = useState<string | null>(null);
+  const [manualSaving, setManualSaving] = useState(false);
 
   const pushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pushChainRef = useRef<Promise<unknown>>(Promise.resolve());
@@ -597,6 +598,18 @@ export default function App() {
 
   const currentMonthKey = monthKey(store.habits.year, store.habits.month);
 
+  const handleManualSave = async () => {
+    if (readOnly || manualSaving) return;
+    setManualSaving(true);
+    const ok = await pushNow(storeRef.current, user, readOnly);
+    setManualSaving(false);
+    showToast(ok ? 'Saved' : 'Could not save — check your connection');
+  };
+
+  const handleManualReload = () => {
+    window.location.reload();
+  };
+
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] pb-24 sm:pb-12">
       {/* Compact Sticky Top Bar — Order: Home -> Budget -> Habits */}
@@ -643,6 +656,31 @@ export default function App() {
             <div className="hidden sm:block">
               <PWAInstallButton variant="subtle" />
             </div>
+            {!readOnly && (
+              <button
+                type="button"
+                onClick={handleManualSave}
+                disabled={manualSaving}
+                aria-label="Save now"
+                title="Save now"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:border hover:border-[var(--line)] hover:text-[var(--text)] disabled:opacity-60"
+              >
+                {manualSaving ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Save className="h-3.5 w-3.5" />
+                )}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleManualReload}
+              aria-label="Reload"
+              title="Reload"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:border hover:border-[var(--line)] hover:text-[var(--text)]"
+            >
+              <RotateCw className="h-3.5 w-3.5" />
+            </button>
             <button
               type="button"
               onClick={() => setSettingsState({ open: true, section: 'general' })}

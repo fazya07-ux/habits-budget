@@ -18,6 +18,7 @@ import {
   pc,
 } from '../lib/helpers';
 import type { HabitsData, RouteId } from '../types';
+import { HabitRingCard } from './HabitRingCard';
 import { ProgressRing } from './ProgressRing';
 
 interface HabitsViewProps {
@@ -144,6 +145,30 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
 
       {route === 'habits' ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          {isCurrentMonth && monthHabits.length > 0 && (
+            <section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 lg:col-span-12">
+              <h2 className="font-display text-lg font-bold text-[var(--text)]">Today</h2>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                {monthHabits.map((h) => {
+                  const stat = M.habits.find((x) => x.id === h.id);
+                  return (
+                    <HabitRingCard
+                      key={h.id}
+                      habits={habits}
+                      year={year}
+                      month={month}
+                      item={h}
+                      day={todayDay}
+                      monthPct={stat?.pct ?? 0}
+                      onToggleCheck={onToggleCheck}
+                      onToggleSubCheck={onToggleSubCheck}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
           {/* Summary Ring */}
           <section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 lg:col-span-5">
             <h2 className="text-xs font-semibold text-[var(--muted)]">

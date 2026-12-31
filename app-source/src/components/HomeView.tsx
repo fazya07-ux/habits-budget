@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { MONTHS } from '../data/seed';
 import {
   catColorClass,
@@ -7,11 +7,8 @@ import {
   forYear,
   computeMonth,
   fmtDate,
-  getHabitSubs,
   getSubProgress,
   greet,
-  isCheckOn,
-  isSubCheckOn,
   money,
   monthKey,
   pc,
@@ -19,6 +16,7 @@ import {
 import type { BudgetData, HabitsData, RouteId, Txn } from '../types';
 import { BalanceChart } from './BalanceChart';
 import { Celebration } from './Celebration';
+import { HabitRingCard } from './HabitRingCard';
 import { ProgressRing } from './ProgressRing';
 
 interface HomeViewProps {
@@ -92,10 +90,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </div>
 
-      {/* Main 2-column Desktop Grid — Budget first after Home greeting on desktop for balance */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Budget Snapshot Card */}
-        <section className="flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 shadow-xs lg:col-span-6">
+        <section className="flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 shadow-xs lg:col-span-12">
           <div>
             <div className="mb-3 flex items-center justify-between gap-2">
               <h3 className="font-display text-lg font-bold text-[var(--text)]">Budget snapshot</h3>
@@ -113,14 +110,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
         </section>
 
-        {/* Today's Habits Card with Sub-Habits */}
-        <section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 shadow-xs lg:col-span-6">
+        {/* Today's Habits — one ring per habit, colored by what it's for */}
+        <section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 shadow-xs lg:col-span-12">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3.5">
               <ProgressRing
                 pct={todayPct}
-                size={68}
-                stroke={7}
+                size={56}
+                stroke={6}
                 color="var(--habits)"
                 label={`${Math.round(todayCompletion * 10) / 10}/${monthHabits.length}`}
               />
@@ -148,91 +145,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
               No habits added for {MONTHS[todayMonth - 1]} yet.
             </p>
           ) : (
-            <div className="mt-4 space-y-2">
-              {/* Sub-habit cards (e.g. Namaj with Fajr / Dhuhr / Asr / Maghrib / Isha) */}
-              {monthHabits
-                .filter((h) => getHabitSubs(h).length > 0)
-                .map((h) => {
-                  const subs = getHabitSubs(h);
-                  const prog = getSubProgress(habits, k, h, todayDay);
-                  const allDone = prog.done === prog.total;
-                  return (
-                    <div
-                      key={h.id}
-                      className={`rounded-xl border p-3 transition-colors ${
-                        allDone
-                          ? 'border-[var(--habits)]/40 bg-[var(--habits-soft)]/70'
-                          : 'border-[var(--line-soft)] bg-[var(--panel-muted)]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-[var(--text)]">{h.name}</span>
-                        <span className="num text-xs font-semibold text-[var(--habits)]">
-                          {prog.done}/{prog.total}
-                        </span>
-                      </div>
-                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--panel)]">
-                        <div
-                          className="h-full rounded-full bg-[var(--habits)] transition-[width] duration-200"
-                          style={{ width: `${Math.round((prog.done / prog.total) * 100)}%` }}
-                        />
-                      </div>
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {subs.map((sub) => {
-                          const sOn = isSubCheckOn(habits, k, h.id, sub, todayDay);
-                          return (
-                            <button
-                              key={sub}
-                              type="button"
-                              onClick={() => onToggleSubHabit(k, h.id, sub, todayDay, subs)}
-                              aria-pressed={sOn}
-                              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition-colors ${
-                                sOn
-                                  ? 'border-[var(--habits)] bg-[var(--habits)] text-[var(--habits-ink)]'
-                                  : 'border-[var(--line)] bg-[var(--panel)] text-[var(--text)] hover:border-[var(--habits)]'
-                              }`}
-                            >
-                              {sOn && <Check className="h-3 w-3 stroke-[2.8]" />}
-                              <span>{sub}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-
-              {/* Regular habit grid */}
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {monthHabits
-                  .filter((h) => getHabitSubs(h).length === 0)
-                  .map((h) => {
-                    const checked = isCheckOn(habits, k, h.id, todayDay);
-                    return (
-                      <button
-                        key={h.id}
-                        type="button"
-                        onClick={() => onToggleHabit(k, h.id, todayDay)}
-                        className={`flex min-h-[46px] items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors ${
-                          checked
-                            ? 'border-[var(--habits)]/40 bg-[var(--habits-soft)] text-[var(--text)]'
-                            : 'border-[var(--line-soft)] bg-[var(--panel-muted)] text-[var(--text)] hover:border-[var(--line)]'
-                        }`}
-                      >
-                        <span
-                          className={`flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                            checked
-                              ? 'border-[var(--habits)] bg-[var(--habits)] text-[var(--habits-ink)]'
-                              : 'border-[var(--line)] bg-[var(--panel)]'
-                          }`}
-                        >
-                          {checked && <Check className="h-3.5 w-3.5 stroke-[2.8]" />}
-                        </span>
-                        <span className="truncate text-sm font-medium">{h.name}</span>
-                      </button>
-                    );
-                  })}
-              </div>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              {monthHabits.map((h) => {
+                const stat = M.habits.find((x) => x.id === h.id);
+                return (
+                  <HabitRingCard
+                    key={h.id}
+                    habits={habits}
+                    year={todayYear}
+                    month={todayMonth}
+                    item={h}
+                    day={todayDay}
+                    monthPct={stat?.pct ?? 0}
+                    onToggleCheck={onToggleHabit}
+                    onToggleSubCheck={onToggleSubHabit}
+                  />
+                );
+              })}
             </div>
           )}
         </section>

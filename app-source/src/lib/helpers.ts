@@ -9,7 +9,7 @@ import type {
   RouteId,
 } from '../types';
 
-export const APP_VERSION = '1.5.0';
+export const APP_VERSION = '1.6.0';
 export const GITHUB_REPO = 'fazya07-ux/habits-budget';
 
 export const ROUTES: RouteId[] = [
@@ -250,6 +250,59 @@ export function getSubProgress(
   }
   const done = subs.filter((s) => isSubCheckOn(h, k, item.id, s, d)).length;
   return { done, total: subs.length };
+}
+
+export type HabitCategory = 'spirit' | 'learn' | 'health' | 'craft' | 'rest' | 'grow';
+
+const CATEGORY_KEYWORDS: [HabitCategory, RegExp][] = [
+  ['spirit', /namaj|namaz|salah|prayer|quran|tahajjud|dhikr|zikr/i],
+  ['learn', /study|exam|course|class|lecture|ca\b|cfa|vocab|learn|homework|assignment/i],
+  ['health', /gym|exercise|workout|run|walk|jog|cycle|swim|push.?up|stretch|yoga/i],
+  ['craft', /read|book|write|writing|journal|article|blog|draw|practice/i],
+  ['rest', /sleep|water|diet|meal|wake|meditat|screen/i],
+];
+
+/** What a habit is about, read from its name. Decides its ring color and icon. */
+export function habitCategory(name: string): HabitCategory {
+  for (const [cat, re] of CATEGORY_KEYWORDS) {
+    if (re.test(name)) return cat;
+  }
+  return 'grow';
+}
+
+export function categoryAccentVar(cat: HabitCategory): string {
+  if (cat === 'grow') return 'var(--habits)';
+  return `var(--cat-${cat})`;
+}
+
+export function categorySoftVar(cat: HabitCategory): string {
+  if (cat === 'grow') return 'var(--habits-soft)';
+  return `var(--cat-${cat}-soft)`;
+}
+
+/**
+ * Consecutive fully-done days up to `uptoDay`, within the single month already
+ * loaded in `h`. Matches the habit by name (ids are regenerated each month),
+ * so it only ever looks as far back as data actually present for that name.
+ */
+export function habitStreakInMonth(
+  h: HabitsData,
+  y: number,
+  m: number,
+  habitName: string,
+  uptoDay: number
+): number {
+  const k = monthKey(y, m);
+  const list = h.habits[k] || [];
+  const item = list.find((x) => x.name === habitName);
+  if (!item) return 0;
+  let streak = 0;
+  for (let d = uptoDay; d >= 1; d--) {
+    const p = getSubProgress(h, k, item, d);
+    if (p.total > 0 && p.done === p.total) streak++;
+    else break;
+  }
+  return streak;
 }
 
 export function pc(x: number): string {
