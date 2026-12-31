@@ -3,7 +3,8 @@
   "appName": "Habits & Budget",
   "webDir": "www",
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "url": "https://fazya07-ux.github.io/habits-budget/"
   },
   "android": {
     "adjustMarginsForEdgeToEdge": "force"

@@ -85,6 +85,7 @@ export default function App() {
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const storeRef = useRef(store);
   storeRef.current = store;
+  const savingRef = useRef(false);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -109,6 +110,7 @@ export default function App() {
       if (!activeUser || isRO) return Promise.resolve(false);
       if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
       const next = pushChainRef.current.then(async () => {
+        savingRef.current = true;
         const { saved, ...budgetOnly } = snapshot.budget;
         const p = {
           name: snapshot.name || '',
@@ -130,6 +132,9 @@ export default function App() {
           }
         }
         return true;
+      }).finally(() => {
+        // Only clear once nothing newer is waiting to be saved.
+        if (!pushTimerRef.current) savingRef.current = false;
       });
       pushChainRef.current = next;
       return next;
@@ -141,6 +146,10 @@ export default function App() {
     (snapshot: AppStore) => {
       persistLocalCache(snapshot);
       if (!user || readOnly) return;
+      // Mark the change as pending the instant it happens, not only once the
+      // debounced network call actually starts — closes the race where a
+      // background sync could land in that gap and overwrite it.
+      savingRef.current = true;
       if (pushTimerRef.current) clearTimeout(pushTimerRef.current);
       pushTimerRef.current = setTimeout(() => {
         void pushNow(storeRef.current, user, readOnly);
@@ -232,6 +241,58 @@ export default function App() {
     },
     [pushNow, showToast]
   );
+
+  // Quietly pick up changes made from another device or browser tab: no
+  // full-screen loader, and skipped while a local edit is still being saved
+  // so it can never overwrite a save that is in flight.
+  const syncFromCloud = useCallback(async () => {
+    if (!user || readOnly || savingRef.current) return;
+    try {
+      const [{ data, error }, savedRes] = await Promise.all([
+        supabase.rpc('load_all'),
+        supabase.rpc('load_saved'),
+      ]);
+      if (error || !data || !data.seeded || savingRef.current) return;
+      setStore((prev) => {
+        const curYear = prev.habits.year;
+        const curMonth = prev.habits.month;
+        const loadedHabits = migrateHabits(
+          ensureMonthHabits(
+            { year: curYear, month: curMonth, habits: data.habits || {}, checks: data.checks || {} },
+            curYear,
+            curMonth
+          )
+        );
+        const loadedBudget = migrateBudget(data.budget as BudgetData);
+        if (!savedRes.error) loadedBudget.saved = savedRes.data || [];
+        const next: AppStore = {
+          ...prev,
+          name: data.name ?? prev.name,
+          habits: loadedHabits,
+          budget: loadedBudget,
+        };
+        persistLocalCache(next);
+        return next;
+      });
+    } catch {
+      // Transient network error: keep showing what's already on screen.
+    }
+  }, [user, readOnly]);
+
+  useEffect(() => {
+    if (!user || readOnly) return;
+    const id = setInterval(() => void syncFromCloud(), 20000);
+    const onWake = () => {
+      if (!document.hidden) void syncFromCloud();
+    };
+    document.addEventListener('visibilitychange', onWake);
+    window.addEventListener('focus', onWake);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onWake);
+      window.removeEventListener('focus', onWake);
+    };
+  }, [user, readOnly, syncFromCloud]);
 
   // Initial session check
   useEffect(() => {
