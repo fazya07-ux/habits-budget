@@ -1,0 +1,115 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f3f5f6;
+  --panel: #ffffff;
+  --panel-muted: #f6f8f9;
+  --line: #dde3e6;
+  --line-soft: #ebeff1;
+  --text: #161d21;
+  --muted: #5d6a72;
+  --habits: #1d7a5b;
+  --habits-ink: #ffffff;
+  --habits-soft: #dcefe6;
+  --budget: #2358b8;
+  --budget-ink: #ffffff;
+  --budget-soft: #e0e9fa;
+  --pos: #1d7a5b;
+  --neg: #c0502f;
+  --warn: #b4701a;
+  --danger: #c0392f;
+  --today: #fff4d6;
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0f1416;
+  --panel: #171e21;
+  --panel-muted: #1c2529;
+  --line: #28333a;
+  --line-soft: #1f292e;
+  --text: #e6edf0;
+  --muted: #90a1a9;
+  --habits: #41c295;
+  --habits-ink: #06150e;
+  --habits-soft: #17382b;
+  --budget: #7aa5ff;
+  --budget-ink: #07142e;
+  --budget-soft: #1a2a4d;
+  --pos: #41c295;
+  --neg: #ff8f6e;
+  --warn: #e0a24a;
+  --danger: #ff7a6e;
+  --today: #3a3317;
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Smooth crisp scrollbar for monthly habit grid */
+.grid-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.grid-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.grid-scroll::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Modern surface polish */
+body {
+  background-image: radial-gradient(900px 420px at 10% -10%, color-mix(in srgb, var(--budget) 12%, transparent), transparent),
+    radial-gradient(800px 400px at 100% 0%, color-mix(in srgb, var(--habits) 12%, transparent), transparent);
+  background-attachment: fixed;
+}
+#root > div { background: transparent; }
+main section.rounded-2xl, main article.rounded-2xl {
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 10px 28px -18px rgb(16 24 40 / 0.25);
+}
+button { transition: transform .12s ease, background-color .15s ease, border-color .15s ease, opacity .15s ease; }
+button:active { transform: scale(.97); }
