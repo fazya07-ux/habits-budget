@@ -105,11 +105,14 @@ export const HabitRingCard: React.FC<HabitRingCardProps> = ({
         style={{ ['--tw-ring-color' as string]: accent }}
       >
         {ring}
-        <div className="w-full text-center">
-          <div className="truncate text-sm font-semibold text-[var(--text)]" title={item.name}>
+        <div className="w-full">
+          <div
+            className="truncate text-left text-sm font-semibold text-[var(--text)]"
+            title={item.name}
+          >
             {item.name}
           </div>
-          <div className="mt-1 flex items-center justify-center gap-2.5 text-[11px] text-[var(--muted)]">
+          <div className="mt-1 flex items-center justify-start gap-2.5 text-[11px] text-[var(--muted)]">
             <span>
               <span className="num font-semibold text-[var(--text)]">{streak}</span> streak
             </span>

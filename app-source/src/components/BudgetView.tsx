@@ -16,7 +16,6 @@ import {
   uid,
 } from '../lib/helpers';
 import type { BudgetData, Goal, RouteId, Txn } from '../types';
-import { BalanceChart } from './BalanceChart';
 import { InvestmentsPanel } from './InvestmentsPanel';
 import { ProgressRing } from './ProgressRing';
 import { SavedMoney } from './SavedMoney';
@@ -190,10 +189,6 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
       {/* OVERVIEW */}
       {route === 'budget' && (
         <div className="space-y-4">
-          <section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5">
-            <BalanceChart stats={stats} year={year} showSummary={false} />
-          </section>
-
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4">
               <div className="text-xs text-[var(--muted)]">Total income</div>
@@ -508,7 +503,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
       {route === 'budget-savings' && (
         <div className="space-y-4">
           <section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5">
-            <div className="flex flex-wrap items-center gap-5">
+            <div className="flex flex-col items-center gap-5 sm:flex-row">
               <ProgressRing
                 pct={gt.p ? gt.a / gt.p : 0}
                 size={112}
@@ -517,7 +512,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                 label={pc(gt.p ? gt.a / gt.p : 0)}
                 sublabel="acquired"
               />
-              <div className="grid flex-1 grid-cols-3 gap-4">
+              <div className="grid w-full flex-1 grid-cols-3 gap-4">
                 <div>
                   <div className="text-xs text-[var(--muted)]">Planned</div>
                   <div className="num font-display text-lg font-bold text-[var(--text)]">
@@ -581,15 +576,6 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                       onChange={(e) => updateGoal(idx, { name: e.target.value })}
                       className="font-display min-w-0 flex-1 bg-transparent text-base font-bold text-[var(--text)] focus:outline-none focus:underline"
                     />
-                    <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={!!g.usd}
-                        onChange={(e) => updateGoal(idx, { usd: e.target.checked })}
-                        className="h-4 w-4 rounded accent-[var(--budget)]"
-                      />
-                      USD
-                    </label>
                     <button
                       type="button"
                       onClick={() => deleteGoal(idx)}

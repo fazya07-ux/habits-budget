@@ -9,7 +9,7 @@ import type {
   RouteId,
 } from '../types';
 
-export const APP_VERSION = '1.6.2';
+export const APP_VERSION = '1.6.3';
 export const GITHUB_REPO = 'fazya07-ux/habits-budget';
 
 export const ROUTES: RouteId[] = [
