@@ -242,7 +242,7 @@ export const InvestmentsPanel: React.FC<InvestmentsPanelProps> = ({ budget, onUp
             </button>
 
             {showAddMenu && (
-              <div className="absolute right-0 top-full z-30 mt-2 w-72 rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-2 shadow-xl">
+              <div className="absolute left-0 top-full z-30 mt-2 w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-2 shadow-xl sm:left-auto sm:right-0">
                 {(['sanchaypatra', 'currency', 'gold', 'custom'] as InvestmentKind[]).map((k) => {
                   const meta = KIND_META[k];
                   const Icon = meta.icon;

@@ -8,9 +8,15 @@ interface BalanceChartProps {
   year: number;
   stats: BudgetStats;
   compact?: boolean;
+  showSummary?: boolean;
 }
 
-export const BalanceChart: React.FC<BalanceChartProps> = ({ stats, year, compact = false }) => {
+export const BalanceChart: React.FC<BalanceChartProps> = ({
+  stats,
+  year,
+  compact = false,
+  showSummary = true,
+}) => {
   const [mode, setMode] = useState<'line' | 'bars'>('line');
   const [sel, setSel] = useState<number>(() => (stats.last ? stats.last - 1 : 0));
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -109,26 +115,30 @@ export const BalanceChart: React.FC<BalanceChartProps> = ({ stats, year, compact
   return (
     <div className="min-w-0">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-xs font-medium text-[var(--muted)]">
-            {activeMode === 'line' ? 'Net balance' : 'Net for the month'} · {year}
-          </div>
-          <div className="num mt-0.5 flex flex-wrap items-baseline gap-2.5">
-            <span className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-              {money(headAmt)}
-            </span>
-            {headInc > 0 && (
-              <span
-                className={`text-xs font-semibold ${
-                  headPct >= 0 ? 'text-[var(--pos)]' : 'text-[var(--neg)]'
-                }`}
-              >
-                {pc(headPct)} saved
+        {showSummary ? (
+          <div className="min-w-0">
+            <div className="text-xs font-medium text-[var(--muted)]">
+              {activeMode === 'line' ? 'Net balance' : 'Net for the month'} · {year}
+            </div>
+            <div className="num mt-0.5 flex flex-wrap items-baseline gap-2.5">
+              <span className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
+                {money(headAmt)}
               </span>
-            )}
+              {headInc > 0 && (
+                <span
+                  className={`text-xs font-semibold ${
+                    headPct >= 0 ? 'text-[var(--pos)]' : 'text-[var(--neg)]'
+                  }`}
+                >
+                  {pc(headPct)} saved
+                </span>
+              )}
+            </div>
+            <div className="mt-0.5 truncate text-xs text-[var(--muted)]">{headSub}</div>
           </div>
-          <div className="mt-0.5 truncate text-xs text-[var(--muted)]">{headSub}</div>
-        </div>
+        ) : (
+          <div />
+        )}
 
         {!compact && (
           <div

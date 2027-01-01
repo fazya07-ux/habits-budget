@@ -191,7 +191,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
       {route === 'budget' && (
         <div className="space-y-4">
           <section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5">
-            <BalanceChart stats={stats} year={year} />
+            <BalanceChart stats={stats} year={year} showSummary={false} />
           </section>
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -517,7 +517,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                 label={pc(gt.p ? gt.a / gt.p : 0)}
                 sublabel="acquired"
               />
-              <div className="grid flex-1 grid-cols-2 gap-4 sm:grid-cols-4">
+              <div className="grid flex-1 grid-cols-3 gap-4">
                 <div>
                   <div className="text-xs text-[var(--muted)]">Planned</div>
                   <div className="num font-display text-lg font-bold text-[var(--text)]">
@@ -528,12 +528,6 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                   <div className="text-xs text-[var(--muted)]">Acquired</div>
                   <div className="num font-display text-lg font-bold text-[var(--pos)]">
                     {money(gt.a)}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs text-[var(--muted)]">This year</div>
-                  <div className="num font-display text-lg font-bold text-[var(--budget)]">
-                    {money(gt.y)}
                   </div>
                 </div>
                 <div>
@@ -613,12 +607,11 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
                     />
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     {(
                       [
                         ['planned', 'Planned', v.p],
                         ['acquired', 'Acquired', v.a],
-                        ['year', 'This year', v.y],
                       ] as const
                     ).map(([field, label, val]) => (
                       <div key={field}>
