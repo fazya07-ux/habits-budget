@@ -74,6 +74,39 @@ export function migrateHabits(h: HabitsData): HabitsData {
   return { ...h, habits: habitsMap };
 }
 
+/**
+ * Re-attach sub-habits that the device already knows about onto a freshly
+ * loaded copy from the cloud. The cloud round-trip can come back without the
+ * `subs` field, which would otherwise wipe a habit's sub-habits every time the
+ * app syncs (every 20s, on focus, and after any add/delete). Local sub-habits
+ * are authoritative here: if an incoming habit carries no `subs` field but a
+ * habit with the same id (or, failing that, the same name) on the device has
+ * sub-habits, keep them. An explicit empty list on the incoming habit is
+ * respected, so clearing all sub-habits still works.
+ */
+export function mergeHabitSubs(
+  incoming: HabitsData,
+  existing: HabitsData | null | undefined
+): HabitsData {
+  if (!existing || !existing.habits) return incoming;
+  const habitsMap: Record<string, HabitItem[]> = {};
+  Object.keys(incoming.habits || {}).forEach((k) => {
+    const prevList = existing.habits[k] || [];
+    const byId = new Map(prevList.map((h) => [h.id, h]));
+    const byName = new Map(prevList.map((h) => [h.name.trim().toLowerCase(), h]));
+    habitsMap[k] = (incoming.habits[k] || []).map((item) => {
+      // Incoming already has a subs field (including an intentional []): trust it.
+      if (Array.isArray(item.subs)) return item;
+      const match = byId.get(item.id) || byName.get(item.name.trim().toLowerCase());
+      if (match && Array.isArray(match.subs) && match.subs.length > 0) {
+        return { ...item, subs: [...match.subs] };
+      }
+      return item;
+    });
+  });
+  return { ...incoming, habits: habitsMap };
+}
+
 export function legacyInvToItem(inv: Investment): InvestmentItem {
   return {
     id: 'inv-legacy-primary',
