@@ -21,6 +21,7 @@ import {
   UI_KEY,
   ensureMonthHabits,
   isSubCheckOn,
+  mergeHabitSubs,
   migrateBudget,
   migrateHabits,
   monthKey,
@@ -195,17 +196,29 @@ export default function App() {
           if (!ok) setReadOnly(true);
         } else {
           // Seamless non-destructive migration preserving ALL existing Supabase data!
-          const loadedHabits = migrateHabits(
-            ensureMonthHabits(
-              {
-                year: curYear,
-                month: curMonth,
-                habits: data.habits || {},
-                checks: data.checks || {},
-              },
-              curYear,
-              curMonth
-            )
+          // Keep any sub-habits this device already knows about, in case the
+          // cloud copy comes back without them.
+          let cachedHabits: HabitsData | null = null;
+          try {
+            const cached = JSON.parse(localStorage.getItem(LS_LOCAL_CACHE) || 'null');
+            if (cached && cached.habits) cachedHabits = cached.habits as HabitsData;
+          } catch {
+            // ignore unreadable cache
+          }
+          const loadedHabits = mergeHabitSubs(
+            migrateHabits(
+              ensureMonthHabits(
+                {
+                  year: curYear,
+                  month: curMonth,
+                  habits: data.habits || {},
+                  checks: data.checks || {},
+                },
+                curYear,
+                curMonth
+              )
+            ),
+            cachedHabits
           );
           const loadedBudget = migrateBudget(data.budget as BudgetData);
           const savedRes = await supabase.rpc('load_saved');
@@ -259,12 +272,15 @@ export default function App() {
       setStore((prev) => {
         const curYear = prev.habits.year;
         const curMonth = prev.habits.month;
-        const loadedHabits = migrateHabits(
-          ensureMonthHabits(
-            { year: curYear, month: curMonth, habits: data.habits || {}, checks: data.checks || {} },
-            curYear,
-            curMonth
-          )
+        const loadedHabits = mergeHabitSubs(
+          migrateHabits(
+            ensureMonthHabits(
+              { year: curYear, month: curMonth, habits: data.habits || {}, checks: data.checks || {} },
+              curYear,
+              curMonth
+            )
+          ),
+          prev.habits
         );
         const loadedBudget = migrateBudget(data.budget as BudgetData);
         if (!savedRes.error) loadedBudget.saved = savedRes.data || [];
