@@ -194,7 +194,7 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
             <BalanceChart stats={stats} year={year} />
           </section>
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4">
               <div className="text-xs text-[var(--muted)]">Total income</div>
               <div className="num font-display mt-1 text-xl font-bold text-[var(--pos)]">
@@ -211,15 +211,6 @@ export const BudgetView: React.FC<BudgetViewProps> = ({
               </div>
               <div className="num text-xs text-[var(--muted)]">
                 {money(stats.avgOut)} / mo avg
-              </div>
-            </div>
-            <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4">
-              <div className="text-xs text-[var(--muted)]">Net balance</div>
-              <div className="num font-display mt-1 text-xl font-bold text-[var(--text)]">
-                {money(stats.net)}
-              </div>
-              <div className="num text-xs text-[var(--muted)]">
-                {stats.last} mo tracked
               </div>
             </div>
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4">

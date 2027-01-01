@@ -75,8 +75,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
         total={monthHabits.length}
       />
       {/* Modern Greeting Header */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-3">
+        <div className="min-w-0">
           <p className="text-xs font-medium text-[var(--muted)]">{dateLabel}</p>
           <h2 className="font-display mt-0.5 text-2xl font-bold tracking-tight sm:text-3xl">
             {greet()}

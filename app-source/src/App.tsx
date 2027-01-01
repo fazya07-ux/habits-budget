@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckSquare, Home, Loader2, Plus, RotateCw, Save, Settings, Wallet } from 'lucide-react';
 import { BudgetView } from './components/BudgetView';
 import { BrandMark } from './components/BrandMark';
+import { GraffitiOverlay } from './components/GraffitiOverlay';
 import { HabitsView } from './components/HabitsView';
 import { HomeView } from './components/HomeView';
 import { LoginScreen } from './components/LoginScreen';
@@ -9,6 +10,7 @@ import { ManageHabitsModal } from './components/ManageHabitsModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { SettingsModal } from './components/SettingsModal';
+import { SplashScreen } from './components/SplashScreen';
 import { TxnModal } from './components/TxnModal';
 import { UpdateBanner } from './components/UpdateBanner';
 import { useAppUpdate } from './hooks/useAppUpdate';
@@ -579,12 +581,7 @@ export default function App() {
       : 'home';
 
   if (!authReady || loadingCloud) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--bg)] text-[var(--muted)]">
-        <Loader2 className="h-6 w-6 animate-spin text-[var(--text)]" />
-        <p className="text-sm font-medium">Loading your workspace...</p>
-      </div>
-    );
+    return <SplashScreen label={loadingCloud ? 'Loading your workspace…' : undefined} />;
   }
 
   if (!user) {
@@ -871,6 +868,7 @@ export default function App() {
       )}
 
       <OfflineIndicator />
+      <GraffitiOverlay />
 
       {toast && (
         <div

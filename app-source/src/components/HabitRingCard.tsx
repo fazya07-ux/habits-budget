@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, Droplet, Dumbbell, GraduationCap, Moon, Sparkles, Sprout } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { BookOpen, Droplet, Dumbbell, GraduationCap, Moon, Sprout } from 'lucide-react';
 import { ProgressRing } from './ProgressRing';
 import {
   categoryAccentVar,
@@ -12,6 +12,7 @@ import {
   monthKey,
   pc,
 } from '../lib/helpers';
+import { fireGraffiti } from '../lib/graffiti';
 import type { HabitItem, HabitsData } from '../types';
 
 const CATEGORY_ICON = {
@@ -55,19 +56,15 @@ export const HabitRingCard: React.FC<HabitRingCardProps> = ({
   const accent = categoryAccentVar(cat);
   const soft = categorySoftVar(cat);
 
-  const [spark, setSpark] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
   const wasDone = useRef(done);
   useEffect(() => {
-    if (done && !wasDone.current) {
-      setSpark(true);
-      const t = setTimeout(() => setSpark(false), 650);
-      return () => clearTimeout(t);
+    if (done && !wasDone.current && cardRef.current) {
+      const r = cardRef.current.getBoundingClientRect();
+      fireGraffiti(r.left + r.width / 2, r.top + r.height / 2, accent);
     }
     wasDone.current = done;
-    return undefined;
-  }, [done]);
-  useEffect(() => {
-    wasDone.current = done;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 
   const ring = (
@@ -91,12 +88,7 @@ export const HabitRingCard: React.FC<HabitRingCardProps> = ({
   };
 
   return (
-    <div className="ring-card p-4" data-done={done} style={{ ['--cat' as string]: accent }}>
-      {spark && (
-        <div className="ring-spark" aria-hidden="true">
-          <Sparkles className="h-10 w-10" style={{ color: accent }} />
-        </div>
-      )}
+    <div ref={cardRef} className="ring-card p-4" data-done={done} style={{ ['--cat' as string]: accent }}>
       <div
         role="button"
         tabIndex={0}
