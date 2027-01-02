@@ -6,10 +6,11 @@ import type {
   HabitsData,
   Investment,
   InvestmentItem,
+  LifeGoal,
   RouteId,
 } from '../types';
 
-export const APP_VERSION = '1.6.4';
+export const APP_VERSION = '1.6.5';
 export const GITHUB_REPO = 'fazya07-ux/habits-budget';
 
 export const ROUTES: RouteId[] = [
@@ -20,7 +21,10 @@ export const ROUTES: RouteId[] = [
   'budget-transactions',
   'budget-savings',
   'budget-investments',
+  'goals',
 ];
+
+export const GOAL_UNIT_PRESETS = ['pages', 'hours', 'items'] as const;
 
 export const UI_KEY = 'hub-2026-ui';
 export const LS_THEME = 'hub-2026-theme';
@@ -156,6 +160,67 @@ export function syncLegacyInv(b: BudgetData): BudgetData {
       pays: (firstPayout.pays || []).map((p) => ({ amt: p.amt, got: !!p.got })),
     },
   };
+}
+
+export function sanitizeLifeGoals(raw: unknown): LifeGoal[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((g): g is Record<string, unknown> => !!g && typeof g === 'object')
+    .map((g) => {
+      const out: LifeGoal = {
+        id: typeof g.id === 'string' && g.id ? g.id : uid(),
+        area: typeof g.area === 'string' ? g.area : '',
+        name: typeof g.name === 'string' ? g.name : '',
+        unit: typeof g.unit === 'string' && g.unit ? g.unit : 'items',
+        target: Number.isFinite(Number(g.target)) ? Number(g.target) : 0,
+        progress: Number.isFinite(Number(g.progress)) ? Math.max(0, Number(g.progress)) : 0,
+      };
+      if (typeof g.due === 'string' && g.due) out.due = g.due;
+      if (typeof g.note === 'string' && g.note) out.note = g.note;
+      return out;
+    });
+}
+
+/** Days remaining until a goal's due date (negative once overdue), or null with no due date. */
+export function goalDaysLeft(due: string | undefined): number | null {
+  if (!due) return null;
+  const target = new Date(`${due}T00:00:00`);
+  if (Number.isNaN(target.getTime())) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((target.getTime() - today.getTime()) / 86400000);
+}
+
+/** "12 days left" / "due today" / "3 days overdue" text plus whether it's overdue. */
+export function goalDueInfo(due: string | undefined): { text: string; overdue: boolean } {
+  const days = goalDaysLeft(due);
+  if (days === null) return { text: '', overdue: false };
+  if (days === 0) return { text: 'due today', overdue: false };
+  if (days > 0) return { text: `${days} day${days === 1 ? '' : 's'} left`, overdue: false };
+  const over = -days;
+  return { text: `${over} day${over === 1 ? '' : 's'} overdue`, overdue: true };
+}
+
+function formatPaceNumber(n: number): string {
+  if (n >= 10) return Math.round(n).toLocaleString();
+  const rounded = Math.round(n * 10) / 10;
+  return (rounded > 0 ? rounded : 0.1).toString();
+}
+
+/**
+ * A plain-language pace suggestion for a goal with a due date, e.g.
+ * "~35 pages/day to stay on track". Returns null once the goal is complete,
+ * overdue, or has no due date — those states are already communicated by the
+ * due-date line itself.
+ */
+export function goalPaceHint(goal: Pick<LifeGoal, 'target' | 'progress' | 'due' | 'unit'>): string | null {
+  const remaining = goal.target - goal.progress;
+  if (remaining <= 0 || !goal.due) return null;
+  const days = goalDaysLeft(goal.due);
+  if (days === null || days < 0) return null;
+  const unit = goal.unit || 'items';
+  if (days === 0) return `${remaining.toLocaleString()} ${unit} left to hit it today`;
+  return `~${formatPaceNumber(remaining / days)} ${unit}/day to stay on track`;
 }
 
 export function seedHabits(): HabitsData {

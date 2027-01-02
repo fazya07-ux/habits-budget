@@ -102,7 +102,19 @@ export type RouteId =
   | 'budget'
   | 'budget-transactions'
   | 'budget-savings'
-  | 'budget-investments';
+  | 'budget-investments'
+  | 'goals';
+
+export interface LifeGoal {
+  id: string;
+  area: string;
+  name: string;
+  unit: string;
+  target: number;
+  progress: number;
+  due?: string;
+  note?: string;
+}
 
 export interface AppStore {
   app: 'hub';
@@ -111,6 +123,7 @@ export interface AppStore {
   name: string;
   habits: HabitsData;
   budget: BudgetData;
+  lifeGoals: LifeGoal[];
 }
 
 export type ThemeMode = 'light' | 'dark' | 'system';

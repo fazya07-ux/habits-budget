@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CheckSquare, Home, Loader2, Plus, RotateCw, Save, Settings, Wallet } from 'lucide-react';
+import { CheckSquare, Home, Loader2, Plus, RotateCw, Save, Settings, Target, Wallet } from 'lucide-react';
 import { BudgetView } from './components/BudgetView';
 import { BrandMark } from './components/BrandMark';
+import { GoalsView } from './components/GoalsView';
 import { GraffitiOverlay } from './components/GraffitiOverlay';
 import { HabitsView } from './components/HabitsView';
 import { HomeView } from './components/HomeView';
@@ -25,12 +26,13 @@ import {
   migrateBudget,
   migrateHabits,
   monthKey,
+  sanitizeLifeGoals,
   seedBudget,
   seedHabits,
   subCheckKey,
 } from './lib/helpers';
 import { supabase } from './lib/supabase';
-import type { AppStore, BudgetData, HabitItem, HabitsData, RouteId, Txn } from './types';
+import type { AppStore, BudgetData, HabitItem, HabitsData, LifeGoal, RouteId, Txn } from './types';
 
 function readInitialUI(): { route: RouteId; year?: number; month?: number } {
   try {
@@ -67,6 +69,7 @@ export default function App() {
       name: '',
       habits: migrateHabits(ensureMonthHabits(h, h.year, h.month)),
       budget: seedBudget(),
+      lifeGoals: [],
     };
   });
 
@@ -121,6 +124,7 @@ export default function App() {
           habits: snapshot.habits.habits,
           checks: snapshot.habits.checks,
           budget: budgetOnly,
+          goals: snapshot.lifeGoals || [],
         };
         const { error } = await supabase.rpc('save_all', { p });
         if (error) {
@@ -189,6 +193,7 @@ export default function App() {
             name: '',
             habits: initialHabits,
             budget: seedBudget(),
+            lifeGoals: [],
           };
           setStore(initial);
           persistLocalCache(initial);
@@ -231,6 +236,7 @@ export default function App() {
             name: data.name || '',
             habits: loadedHabits,
             budget: loadedBudget,
+            lifeGoals: sanitizeLifeGoals(data.goals),
           };
           setStore(next);
           persistLocalCache(next);
@@ -243,6 +249,7 @@ export default function App() {
               ...cached,
               habits: migrateHabits(cached.habits),
               budget: migrateBudget(cached.budget),
+              lifeGoals: sanitizeLifeGoals(cached.lifeGoals),
             });
           }
         } catch {
@@ -289,6 +296,7 @@ export default function App() {
           name: data.name ?? prev.name,
           habits: loadedHabits,
           budget: loadedBudget,
+          lifeGoals: sanitizeLifeGoals(data.goals),
         };
         persistLocalCache(next);
         return next;
@@ -569,6 +577,41 @@ export default function App() {
     });
   };
 
+  const handleSaveGoal = (goal: LifeGoal) => {
+    setStore((prev) => {
+      const exists = prev.lifeGoals.some((g) => g.id === goal.id);
+      const lifeGoals = exists
+        ? prev.lifeGoals.map((g) => (g.id === goal.id ? goal : g))
+        : [...prev.lifeGoals, goal];
+      const next: AppStore = { ...prev, lifeGoals };
+      queueCloudSave(next);
+      return next;
+    });
+    showToast(`Saved "${goal.name}"`);
+  };
+
+  const handleDeleteGoal = (id: string) => {
+    setStore((prev) => {
+      const next: AppStore = { ...prev, lifeGoals: prev.lifeGoals.filter((g) => g.id !== id) };
+      queueCloudSave(next);
+      return next;
+    });
+    showToast('Goal deleted');
+  };
+
+  const handleAddGoalProgress = (id: string, delta: number) => {
+    setStore((prev) => {
+      const next: AppStore = {
+        ...prev,
+        lifeGoals: prev.lifeGoals.map((g) =>
+          g.id === id ? { ...g, progress: Math.max(0, g.progress + delta) } : g
+        ),
+      };
+      queueCloudSave(next);
+      return next;
+    });
+  };
+
   const handleRestore = (habits: HabitsData, budget?: BudgetData) => {
     setStore((prev) => {
       const next: AppStore = {
@@ -590,11 +633,13 @@ export default function App() {
     setLoginMessage('');
   };
 
-  const activeSection: 'home' | 'budget' | 'habits' = store.route.startsWith('budget')
+  const activeSection: 'home' | 'budget' | 'habits' | 'goals' = store.route.startsWith('budget')
     ? 'budget'
     : store.route.startsWith('habit')
       ? 'habits'
-      : 'home';
+      : store.route === 'goals'
+        ? 'goals'
+        : 'home';
 
   if (!authReady || loadingCloud) {
     return <SplashScreen label={loadingCloud ? 'Loading your workspace…' : undefined} />;
@@ -647,6 +692,7 @@ export default function App() {
                 ['home', 'Home'],
                 ['budget', 'Budget'],
                 ['habits', 'Habits'],
+                ['goals', 'Goals'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -764,6 +810,15 @@ export default function App() {
             onOpenManage={() => setManageOpen(true)}
           />
         )}
+
+        {activeSection === 'goals' && (
+          <GoalsView
+            lifeGoals={store.lifeGoals}
+            onSaveGoal={handleSaveGoal}
+            onDeleteGoal={handleDeleteGoal}
+            onAddProgress={handleAddGoalProgress}
+          />
+        )}
       </main>
 
       {/* Desktop Floating Add Button */}
@@ -776,12 +831,12 @@ export default function App() {
         <Plus className="h-6 w-6" />
       </button>
 
-      {/* Mobile Bottom Navigation Bar — Order: Home -> Budget -> Habits -> Add */}
+      {/* Mobile Bottom Navigation Bar — Order: Home -> Budget -> Habits -> Goals -> Add */}
       <nav
         aria-label="Main navigation"
         className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--line)] bg-[var(--panel)]/95 backdrop-blur-md pb-safe md:hidden"
       >
-        <div className="grid h-16 grid-cols-4 items-center px-1">
+        <div className="grid h-16 grid-cols-5 items-center px-1">
           <button
             type="button"
             onClick={() => navigate('home')}
@@ -813,6 +868,17 @@ export default function App() {
           >
             <CheckSquare className="h-5 w-5" />
             <span>Habits</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('goals')}
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+              activeSection === 'goals' ? 'text-[var(--goals)]' : 'text-[var(--muted)]'
+            }`}
+          >
+            <Target className="h-5 w-5" />
+            <span>Goals</span>
           </button>
 
           <button

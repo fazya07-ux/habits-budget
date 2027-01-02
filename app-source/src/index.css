@@ -15,6 +15,9 @@
   --budget: #2358b8;
   --budget-ink: #ffffff;
   --budget-soft: #e0e9fa;
+  --goals: #7c5cd6;
+  --goals-ink: #ffffff;
+  --goals-soft: #ece6fb;
   --pos: #1d7a5b;
   --neg: #c0502f;
   --warn: #b4701a;
@@ -52,6 +55,9 @@
   --budget: #7aa5ff;
   --budget-ink: #07142e;
   --budget-soft: #1a2a4d;
+  --goals: #b79bff;
+  --goals-ink: #140c26;
+  --goals-soft: #2a2148;
   --pos: #41c295;
   --neg: #ff8f6e;
   --warn: #e0a24a;
