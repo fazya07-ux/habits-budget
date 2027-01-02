@@ -927,6 +927,7 @@ export default function App() {
           swUpdateAvailable={updater.swUpdateAvailable}
           latestRelease={updater.latestRelease}
           releaseHasUpdate={updater.releaseHasUpdate}
+          releaseBehindApp={updater.releaseBehindApp}
           checkingUpdates={updater.checking}
           lastChecked={updater.lastChecked}
           checkError={updater.checkError}

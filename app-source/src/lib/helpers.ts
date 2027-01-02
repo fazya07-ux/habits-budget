@@ -10,7 +10,7 @@ import type {
   RouteId,
 } from '../types';
 
-export const APP_VERSION = '1.7.5';
+export const APP_VERSION = '1.7.6';
 export const GITHUB_REPO = 'fazya07-ux/habits-budget';
 
 export const ROUTES: RouteId[] = [
@@ -220,7 +220,7 @@ export function goalPaceHint(goal: Pick<LifeGoal, 'target' | 'progress' | 'due' 
   if (days === null || days < 0) return null;
   const unit = goal.unit || 'items';
   if (days === 0) return `${remaining.toLocaleString()} ${unit} left to hit it today`;
-  return `~${formatPaceNumber(remaining / days)} ${unit}/day to stay on track`;
+  return `~${formatPaceNumber(remaining / days)} ${unit}/day`;
 }
 
 export function seedHabits(): HabitsData {

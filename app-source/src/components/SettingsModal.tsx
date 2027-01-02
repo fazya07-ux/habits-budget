@@ -24,6 +24,7 @@ interface SettingsModalProps {
   swUpdateAvailable: boolean;
   latestRelease: ReleaseInfo | null;
   releaseHasUpdate: boolean;
+  releaseBehindApp: boolean;
   checkingUpdates: boolean;
   lastChecked: string | null;
   checkError: string;
@@ -54,6 +55,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   swUpdateAvailable,
   latestRelease,
   releaseHasUpdate,
+  releaseBehindApp,
   checkingUpdates,
   lastChecked,
   checkError,
@@ -352,7 +354,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {section === 'mobile' && (
             <div className="space-y-4">
               {/* In-App Update Checker */}
-              <div className="rounded-xl border border-[var(--line)] bg-[var(--panel-muted)] p-4 space-y-3">
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <h4 className="font-display text-sm font-bold text-[var(--text)]">
@@ -392,13 +394,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 )}
 
                 {latestRelease && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line-soft)] bg-[var(--panel)] p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line-soft)] bg-[var(--panel-muted)] p-3">
                     <div>
                       <div className="text-xs font-semibold text-[var(--text)]">
-                        Latest GitHub release: <span className="num">{latestRelease.tag}</span>
+                        Latest published APK: <span className="num">{latestRelease.tag}</span>
                       </div>
                       <div className="text-[11px] text-[var(--muted)]">
-                        {releaseHasUpdate ? 'A newer APK is ready to download.' : 'Your APK is up to date.'}
+                        {releaseHasUpdate
+                          ? 'A newer APK is ready to download.'
+                          : releaseBehindApp
+                            ? `This app (v${currentVersion}) is ahead of the last published APK — a new release hasn't been cut yet.`
+                            : 'Your APK is up to date.'}
                       </div>
                     </div>
                     {latestRelease.apkUrl && (
@@ -416,7 +422,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 )}
               </div>
 
-              <div className="rounded-xl border border-[var(--line)] bg-[var(--panel-muted)] p-4">
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4">
                 <div className="flex items-center gap-2 font-display text-sm font-bold text-[var(--text)]">
                   <Smartphone className="h-4 w-4" />
                   <span>Install as home-screen app</span>
@@ -429,7 +435,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[var(--line)] bg-[var(--panel-muted)] p-4">
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-4">
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="font-display text-sm font-bold text-[var(--text)]">
                     Capacitor APK commands
@@ -437,7 +443,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <button
                     type="button"
                     onClick={handleCopyCap}
-                    className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--panel)] px-2.5 text-[11px] font-semibold text-[var(--text)]"
+                    className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--panel-muted)] px-2.5 text-[11px] font-semibold text-[var(--text)]"
                   >
                     {copiedCap ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     <span>{copiedCap ? 'Copied' : 'Copy'}</span>

@@ -16,6 +16,7 @@ export function useAppUpdate() {
   const [lastChecked, setLastChecked] = useState<string | null>(null);
   const [latestRelease, setLatestRelease] = useState<ReleaseInfo | null>(null);
   const [releaseHasUpdate, setReleaseHasUpdate] = useState(false);
+  const [releaseBehindApp, setReleaseBehindApp] = useState(false);
   const [checkError, setCheckError] = useState('');
 
   useEffect(() => {
@@ -72,6 +73,7 @@ export function useAppUpdate() {
         };
         setLatestRelease(info);
         setReleaseHasUpdate(isNewerVersion(tag, APP_VERSION));
+        setReleaseBehindApp(isNewerVersion(APP_VERSION, tag));
       }
       setLastChecked(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     } catch {
@@ -102,6 +104,7 @@ export function useAppUpdate() {
     swUpdateAvailable,
     latestRelease,
     releaseHasUpdate,
+    releaseBehindApp,
     checking,
     lastChecked,
     checkError,
