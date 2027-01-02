@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CheckSquare, Home, Loader2, Plus, RotateCw, Save, Settings, Target, Wallet } from 'lucide-react';
+import { Brain, CheckSquare, Home, Loader2, Plus, RotateCw, Save, Settings, Target, Wallet } from 'lucide-react';
 import { BudgetView } from './components/BudgetView';
+import { BrainSyncView } from './components/BrainSyncView';
 import { BrandMark } from './components/BrandMark';
 import { GoalsView } from './components/GoalsView';
 import { GraffitiOverlay } from './components/GraffitiOverlay';
@@ -26,13 +27,25 @@ import {
   migrateBudget,
   migrateHabits,
   monthKey,
+  sanitizeBrainSync,
   sanitizeLifeGoals,
+  scheduleRevisions,
   seedBudget,
   seedHabits,
   subCheckKey,
+  todayISO,
 } from './lib/helpers';
 import { supabase } from './lib/supabase';
-import type { AppStore, BudgetData, HabitItem, HabitsData, LifeGoal, RouteId, Txn } from './types';
+import type {
+  AppStore,
+  BudgetData,
+  HabitItem,
+  HabitsData,
+  LifeGoal,
+  RevisionItem,
+  RouteId,
+  Txn,
+} from './types';
 
 function readInitialUI(): { route: RouteId; year?: number; month?: number } {
   try {
@@ -70,6 +83,7 @@ export default function App() {
       habits: migrateHabits(ensureMonthHabits(h, h.year, h.month)),
       budget: seedBudget(),
       lifeGoals: [],
+      brainSync: [],
     };
   });
 
@@ -125,6 +139,7 @@ export default function App() {
           checks: snapshot.habits.checks,
           budget: budgetOnly,
           goals: snapshot.lifeGoals || [],
+          brainSync: snapshot.brainSync || [],
         };
         const { error } = await supabase.rpc('save_all', { p });
         if (error) {
@@ -194,6 +209,7 @@ export default function App() {
             habits: initialHabits,
             budget: seedBudget(),
             lifeGoals: [],
+            brainSync: [],
           };
           setStore(initial);
           persistLocalCache(initial);
@@ -237,6 +253,7 @@ export default function App() {
             habits: loadedHabits,
             budget: loadedBudget,
             lifeGoals: sanitizeLifeGoals(data.goals),
+            brainSync: sanitizeBrainSync(data.brainSync),
           };
           setStore(next);
           persistLocalCache(next);
@@ -250,6 +267,7 @@ export default function App() {
               habits: migrateHabits(cached.habits),
               budget: migrateBudget(cached.budget),
               lifeGoals: sanitizeLifeGoals(cached.lifeGoals),
+              brainSync: sanitizeBrainSync(cached.brainSync),
             });
           }
         } catch {
@@ -297,6 +315,7 @@ export default function App() {
           habits: loadedHabits,
           budget: loadedBudget,
           lifeGoals: sanitizeLifeGoals(data.goals),
+          brainSync: sanitizeBrainSync(data.brainSync),
         };
         persistLocalCache(next);
         return next;
@@ -612,6 +631,38 @@ export default function App() {
     });
   };
 
+  const handleAddTopic = (title: string, course: string) => {
+    setStore((prev) => {
+      const scheduled = scheduleRevisions(title, course, todayISO());
+      const next: AppStore = { ...prev, brainSync: [...prev.brainSync, ...scheduled] };
+      queueCloudSave(next);
+      return next;
+    });
+    showToast(`Scheduled revisions for "${title}"`);
+  };
+
+  const handleMarkRevisionDone = (id: string) => {
+    setStore((prev) => {
+      const next: AppStore = {
+        ...prev,
+        brainSync: prev.brainSync.map((r) => (r.id === id ? { ...r, status: 'done' as const } : r)),
+      };
+      queueCloudSave(next);
+      return next;
+    });
+  };
+
+  const handleRescheduleRevision = (id: string, newDate: string) => {
+    setStore((prev) => {
+      const next: AppStore = {
+        ...prev,
+        brainSync: prev.brainSync.map((r) => (r.id === id ? { ...r, date: newDate } : r)),
+      };
+      queueCloudSave(next);
+      return next;
+    });
+  };
+
   const handleRestore = (habits: HabitsData, budget?: BudgetData) => {
     setStore((prev) => {
       const next: AppStore = {
@@ -633,13 +684,17 @@ export default function App() {
     setLoginMessage('');
   };
 
-  const activeSection: 'home' | 'budget' | 'habits' | 'goals' = store.route.startsWith('budget')
+  const activeSection: 'home' | 'budget' | 'habits' | 'goals' | 'brainsync' = store.route.startsWith(
+    'budget'
+  )
     ? 'budget'
     : store.route.startsWith('habit')
       ? 'habits'
       : store.route === 'goals'
         ? 'goals'
-        : 'home';
+        : store.route === 'brainsync'
+          ? 'brainsync'
+          : 'home';
 
   if (!authReady || loadingCloud) {
     return <SplashScreen label={loadingCloud ? 'Loading your workspace…' : undefined} />;
@@ -693,6 +748,7 @@ export default function App() {
                 ['budget', 'Budget'],
                 ['habits', 'Habits'],
                 ['goals', 'Goals'],
+                ['brainsync', 'BrainSync'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -819,6 +875,15 @@ export default function App() {
             onAddProgress={handleAddGoalProgress}
           />
         )}
+
+        {activeSection === 'brainsync' && (
+          <BrainSyncView
+            items={store.brainSync}
+            onAddTopic={handleAddTopic}
+            onMarkDone={handleMarkRevisionDone}
+            onReschedule={handleRescheduleRevision}
+          />
+        )}
       </main>
 
       {/* Desktop Floating Add Button */}
@@ -831,16 +896,16 @@ export default function App() {
         <Plus className="h-6 w-6" />
       </button>
 
-      {/* Mobile Bottom Navigation Bar — Order: Home -> Budget -> Habits -> Goals -> Add */}
+      {/* Mobile Bottom Navigation Bar — Order: Home -> Budget -> Habits -> Goals -> BrainSync -> Add */}
       <nav
         aria-label="Main navigation"
         className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--line)] bg-[var(--panel)]/95 backdrop-blur-md pb-safe md:hidden"
       >
-        <div className="grid h-16 grid-cols-5 items-center px-1">
+        <div className="grid h-16 grid-cols-6 items-center px-0.5">
           <button
             type="button"
             onClick={() => navigate('home')}
-            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${
               activeSection === 'home' ? 'text-[var(--text)]' : 'text-[var(--muted)]'
             }`}
           >
@@ -851,7 +916,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => navigate(store.route.startsWith('budget') ? store.route : 'budget')}
-            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${
               activeSection === 'budget' ? 'text-[var(--budget)]' : 'text-[var(--muted)]'
             }`}
           >
@@ -862,7 +927,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => navigate(store.route.startsWith('habit') ? store.route : 'habits')}
-            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${
               activeSection === 'habits' ? 'text-[var(--habits)]' : 'text-[var(--muted)]'
             }`}
           >
@@ -873,7 +938,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => navigate('goals')}
-            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${
               activeSection === 'goals' ? 'text-[var(--goals)]' : 'text-[var(--muted)]'
             }`}
           >
@@ -883,8 +948,19 @@ export default function App() {
 
           <button
             type="button"
+            onClick={() => navigate('brainsync')}
+            className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${
+              activeSection === 'brainsync' ? 'text-[var(--brain)]' : 'text-[var(--muted)]'
+            }`}
+          >
+            <Brain className="h-5 w-5" />
+            <span>Sync</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setTxnModal({ open: true, txn: null, presetType: 'out' })}
-            className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[var(--text)]"
+            className="flex min-h-[48px] flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-[var(--text)]"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--text)] text-[var(--bg)]">
               <Plus className="h-4 w-4" />

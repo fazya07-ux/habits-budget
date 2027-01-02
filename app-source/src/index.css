@@ -20,6 +20,9 @@
   --goals: #7547d8;
   --goals-ink: #ffffff;
   --goals-soft: #ece6fb;
+  --brain: #0d8a8a;
+  --brain-ink: #ffffff;
+  --brain-soft: #dcf2f1;
   --pos: #147a56;
   --neg: #c0502f;
   --warn: #b4701a;
@@ -65,6 +68,9 @@
   --goals: #b092ff;
   --goals-ink: #140c26;
   --goals-soft: #2a2148;
+  --brain: #3fd2cc;
+  --brain-ink: #07201f;
+  --brain-soft: #16302f;
   --pos: #41c295;
   --neg: #ff8f6e;
   --warn: #e0a24a;

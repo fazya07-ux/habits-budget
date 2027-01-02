@@ -103,7 +103,8 @@ export type RouteId =
   | 'budget-transactions'
   | 'budget-savings'
   | 'budget-investments'
-  | 'goals';
+  | 'goals'
+  | 'brainsync';
 
 export interface LifeGoal {
   id: string;
@@ -116,6 +117,14 @@ export interface LifeGoal {
   note?: string;
 }
 
+export interface RevisionItem {
+  id: string;
+  title: string;
+  course: string;
+  date: string; // YYYY-MM-DD — the scheduled revision date; moves on reschedule
+  status: 'pending' | 'done';
+}
+
 export interface AppStore {
   app: 'hub';
   v: number;
@@ -124,6 +133,7 @@ export interface AppStore {
   habits: HabitsData;
   budget: BudgetData;
   lifeGoals: LifeGoal[];
+  brainSync: RevisionItem[];
 }
 
 export type ThemeMode = 'light' | 'dark' | 'system';

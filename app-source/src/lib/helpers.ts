@@ -7,10 +7,11 @@ import type {
   Investment,
   InvestmentItem,
   LifeGoal,
+  RevisionItem,
   RouteId,
 } from '../types';
 
-export const APP_VERSION = '1.7.7';
+export const APP_VERSION = '1.8.0';
 export const GITHUB_REPO = 'fazya07-ux/habits-budget';
 
 export const ROUTES: RouteId[] = [
@@ -22,9 +23,84 @@ export const ROUTES: RouteId[] = [
   'budget-savings',
   'budget-investments',
   'goals',
+  'brainsync',
 ];
 
 export const GOAL_UNIT_PRESETS = ['pages', 'hours', 'items'] as const;
+
+/** Days after the learn-date a freshly-logged topic gets scheduled for review. */
+export const SR_INTERVAL_DAYS = [1, 3, 7, 16, 35];
+
+export function toISODateLocal(d: Date): string {
+  const y = d.getFullYear();
+  const m = d.getMonth() + 1;
+  const day = d.getDate();
+  return `${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+export function todayISO(): string {
+  return toISODateLocal(new Date());
+}
+
+export function addDaysISO(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  return toISODateLocal(d);
+}
+
+export function sanitizeBrainSync(raw: unknown): RevisionItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((r): r is Record<string, unknown> => !!r && typeof r === 'object')
+    .map((r) => ({
+      id: typeof r.id === 'string' && r.id ? r.id : uid(),
+      title: typeof r.title === 'string' ? r.title : '',
+      course: typeof r.course === 'string' ? r.course : 'General',
+      date: typeof r.date === 'string' && r.date ? r.date : todayISO(),
+      status: r.status === 'done' ? 'done' : 'pending',
+    }));
+}
+
+/** Builds the spaced-repetition review schedule for a freshly-logged topic. */
+export function scheduleRevisions(title: string, course: string, learnedDateISO: string): RevisionItem[] {
+  return SR_INTERVAL_DAYS.map((n) => ({
+    id: uid(),
+    title,
+    course,
+    date: addDaysISO(learnedDateISO, n),
+    status: 'pending' as const,
+  }));
+}
+
+export interface CalendarCell {
+  date: string;
+  day: number;
+  inMonth: boolean;
+}
+
+/** A Sunday-first month grid, padded with adjacent-month days so every week has 7 cells. */
+export function calendarWeeks(year: number, month1: number): CalendarCell[][] {
+  const first = new Date(year, month1 - 1, 1);
+  const startOffset = first.getDay(); // 0 = Sunday
+  const total = daysInMonth(year, month1);
+  const cells: CalendarCell[] = [];
+  for (let i = startOffset; i > 0; i--) {
+    const d = new Date(year, month1 - 1, 1 - i);
+    cells.push({ date: toISODateLocal(d), day: d.getDate(), inMonth: false });
+  }
+  for (let day = 1; day <= total; day++) {
+    const d = new Date(year, month1 - 1, day);
+    cells.push({ date: toISODateLocal(d), day, inMonth: true });
+  }
+  while (cells.length % 7 !== 0) {
+    const last = new Date(`${cells[cells.length - 1].date}T00:00:00`);
+    last.setDate(last.getDate() + 1);
+    cells.push({ date: toISODateLocal(last), day: last.getDate(), inMonth: false });
+  }
+  const weeks: CalendarCell[][] = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  return weeks;
+}
 
 export const UI_KEY = 'hub-2026-ui';
 export const LS_THEME = 'hub-2026-theme';
