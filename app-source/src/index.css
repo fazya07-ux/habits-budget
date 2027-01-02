@@ -2,27 +2,32 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f3f5f6;
+  --bg: #f1f1fa;
+  --bg-glow-1: #dbe4ff;
+  --bg-glow-2: #ffe3ec;
   --panel: #ffffff;
-  --panel-muted: #f6f8f9;
-  --line: #dde3e6;
-  --line-soft: #ebeff1;
-  --text: #161d21;
-  --muted: #5d6a72;
-  --habits: #1d7a5b;
+  --panel-muted: #f6f6fb;
+  --line: #e0e0ee;
+  --line-soft: #ecebf5;
+  --text: #15151f;
+  --muted: #62626f;
+  --habits: #147a56;
   --habits-ink: #ffffff;
   --habits-soft: #dcefe6;
-  --budget: #2358b8;
+  --budget: #2351b0;
   --budget-ink: #ffffff;
   --budget-soft: #e0e9fa;
-  --goals: #7c5cd6;
+  --goals: #7547d8;
   --goals-ink: #ffffff;
   --goals-soft: #ece6fb;
-  --pos: #1d7a5b;
+  --pos: #147a56;
   --neg: #c0502f;
   --warn: #b4701a;
   --danger: #c0392f;
   --today: #fff4d6;
+  --shadow-xs: 0 1px 2px rgba(22, 23, 51, 0.05);
+  --shadow-card: 0 1px 1px rgba(22, 23, 51, 0.03), 0 10px 26px -14px rgba(28, 25, 80, 0.18);
+  --shadow-lift: 0 2px 4px rgba(22, 23, 51, 0.05), 0 18px 38px -16px rgba(28, 25, 80, 0.25);
   --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
   --font-body: "Instrument Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -42,20 +47,22 @@
 }
 
 .dark {
-  --bg: #0f1416;
-  --panel: #171e21;
-  --panel-muted: #1c2529;
-  --line: #28333a;
-  --line-soft: #1f292e;
-  --text: #e6edf0;
-  --muted: #90a1a9;
+  --bg: #0d0e14;
+  --bg-glow-1: #1d2550;
+  --bg-glow-2: #3a1a38;
+  --panel: #171820;
+  --panel-muted: #1c1d27;
+  --line: #2b2c3a;
+  --line-soft: #22232e;
+  --text: #ecebf4;
+  --muted: #95959f;
   --habits: #41c295;
   --habits-ink: #06150e;
   --habits-soft: #17382b;
-  --budget: #7aa5ff;
+  --budget: #7fa9ff;
   --budget-ink: #07142e;
   --budget-soft: #1a2a4d;
-  --goals: #b79bff;
+  --goals: #b092ff;
   --goals-ink: #140c26;
   --goals-soft: #2a2148;
   --pos: #41c295;
@@ -63,6 +70,9 @@
   --warn: #e0a24a;
   --danger: #ff7a6e;
   --today: #3a3317;
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 1px 1px rgba(0, 0, 0, 0.3), 0 14px 32px -16px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 20px 44px -18px rgba(0, 0, 0, 0.7);
 
   --cat-spirit: #d6a94f;
   --cat-spirit-soft: #3a311c;
@@ -85,6 +95,37 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+}
+
+/* Soft ambient glow behind the page — fixed so it doesn't move with scroll,
+   faint enough to read as atmosphere rather than decoration. */
+body {
+  position: relative;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(640px 420px at 12% -8%, color-mix(in srgb, var(--bg-glow-1) 55%, transparent), transparent),
+    radial-gradient(520px 380px at 100% 0%, color-mix(in srgb, var(--bg-glow-2) 45%, transparent), transparent);
+  pointer-events: none;
+}
+
+/* Elevation: every panel-backed surface in the app (cards, sheets, modals)
+   shares one soft shadow + radius-aware border treatment, applied globally
+   so component files don't each need their own shadow utility. */
+.bg-\[var\(--panel\)\] {
+  box-shadow: var(--shadow-card);
+}
+
+/* Primary black action surfaces (FAB, primary buttons) get real weight. */
+.bg-black {
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.45);
+}
+.dark .bg-black {
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.7);
 }
 
 h1, h2, h3, h4, .font-display {
@@ -140,21 +181,23 @@ button:active { transform: scale(.97); }
   border: 1px solid var(--line);
   background: var(--panel);
   overflow: hidden;
-  transition: border-color .2s ease, background-color .25s ease;
+  box-shadow: var(--shadow-xs);
+  transition: border-color .2s ease, background-color .25s ease, box-shadow .25s ease, transform .2s ease;
 }
 .ring-card::before {
   content: "";
   position: absolute;
   inset: 0;
   background: var(--cat);
-  opacity: 0;
+  opacity: 0.045;
   pointer-events: none;
   transition: opacity .25s ease;
 }
 .ring-card[data-done="true"] {
   border-color: color-mix(in srgb, var(--cat) 45%, var(--line));
+  box-shadow: var(--shadow-card), 0 0 0 1px color-mix(in srgb, var(--cat) 12%, transparent) inset;
 }
-.ring-card[data-done="true"]::before { opacity: 0.1; }
+.ring-card[data-done="true"]::before { opacity: 0.12; }
 
 /* Graffiti burst: a scatter of marks tossed at the screen the instant a
    habit is completed, positioned in fixed viewport coordinates by JS. */
