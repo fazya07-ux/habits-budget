@@ -123,6 +123,7 @@ export interface RevisionItem {
   course: string;
   date: string; // YYYY-MM-DD — the scheduled revision date; moves on reschedule
   status: 'pending' | 'done';
+  note?: string;
 }
 
 export interface AppStore {

@@ -631,9 +631,9 @@ export default function App() {
     });
   };
 
-  const handleAddTopic = (title: string, course: string) => {
+  const handleAddTopic = (title: string, course: string, note?: string) => {
     setStore((prev) => {
-      const scheduled = scheduleRevisions(title, course, todayISO());
+      const scheduled = scheduleRevisions(title, course, todayISO(), note);
       const next: AppStore = { ...prev, brainSync: [...prev.brainSync, ...scheduled] };
       queueCloudSave(next);
       return next;

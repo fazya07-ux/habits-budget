@@ -11,7 +11,7 @@ import type {
   RouteId,
 } from '../types';
 
-export const APP_VERSION = '1.8.0';
+export const APP_VERSION = '1.8.1';
 export const GITHUB_REPO = 'fazya07-ux/habits-budget';
 
 export const ROUTES: RouteId[] = [
@@ -58,18 +58,44 @@ export function sanitizeBrainSync(raw: unknown): RevisionItem[] {
       course: typeof r.course === 'string' ? r.course : 'General',
       date: typeof r.date === 'string' && r.date ? r.date : todayISO(),
       status: r.status === 'done' ? 'done' : 'pending',
+      ...(typeof r.note === 'string' && r.note ? { note: r.note } : {}),
     }));
 }
 
 /** Builds the spaced-repetition review schedule for a freshly-logged topic. */
-export function scheduleRevisions(title: string, course: string, learnedDateISO: string): RevisionItem[] {
+export function scheduleRevisions(
+  title: string,
+  course: string,
+  learnedDateISO: string,
+  note?: string
+): RevisionItem[] {
   return SR_INTERVAL_DAYS.map((n) => ({
     id: uid(),
     title,
     course,
     date: addDaysISO(learnedDateISO, n),
     status: 'pending' as const,
+    ...(note ? { note } : {}),
   }));
+}
+
+/** The Sunday that starts the week containing this date. */
+export function startOfWeekSunday(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`);
+  d.setDate(d.getDate() - d.getDay());
+  return toISODateLocal(d);
+}
+
+/** The 7 days (Sun–Sat) of the week starting on startISO. */
+export function weekCells(startISO: string): CalendarCell[] {
+  const start = new Date(`${startISO}T00:00:00`);
+  const cells: CalendarCell[] = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    cells.push({ date: toISODateLocal(d), day: d.getDate(), inMonth: true });
+  }
+  return cells;
 }
 
 export interface CalendarCell {
