@@ -255,11 +255,27 @@ const GoalCard: React.FC<GoalCardProps> = ({ goal, onEdit, onAddProgress }) => {
       </p>
 
       {due.text && (
-        <p className="mt-1 text-xs text-[var(--muted)]">
-          {goal.due && `Due ${goal.due} · `}
-          <span className={due.overdue ? 'font-semibold text-[var(--danger)]' : ''}>{due.text}</span>
-          {pace && <span> · {pace}</span>}
-        </p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {goal.due && (
+            <span className="rounded-full border border-[var(--line)] bg-[var(--panel-muted)] px-2.5 py-1 text-[11px] font-semibold text-[var(--muted)]">
+              Due {goal.due}
+            </span>
+          )}
+          <span
+            className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+              due.overdue
+                ? 'border-[var(--danger)]/30 bg-[var(--danger)]/10 text-[var(--danger)]'
+                : 'border-[var(--line)] bg-[var(--panel-muted)] text-[var(--muted)]'
+            }`}
+          >
+            {due.text}
+          </span>
+          {pace && (
+            <span className="rounded-full border border-[var(--goals)]/25 bg-[var(--goals-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--goals)]">
+              {pace}
+            </span>
+          )}
+        </div>
       )}
 
       {goal.note && <p className="mt-1.5 text-xs text-[var(--muted)]">{goal.note}</p>}
